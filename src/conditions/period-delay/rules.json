@@ -1,20 +1,12 @@
 [
   {
     "id": "PD-PREG",
-    "name": "Pregnancy",
+    "name": "Pregnancy, breastfeeding & recent birth",
     "category": "condition",
     "keywords": [
       "pregn", "gestation", "gravid", "conception", "trimester",
-      "antenatal", "expecting", "maternity", "obstetric"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "PD-BF",
-    "name": "Breastfeeding",
-    "category": "condition",
-    "keywords": [
+      "antenatal", "expecting", "maternity", "obstetric", "postpartum",
+      "post partum", "puerperium", "given birth", "childbirth",
       "breastfeeding", "lactation", "nursing", "breast feed", "breast-feed",
       "breast feeding", "lactating"
     ],
@@ -22,68 +14,96 @@
     "weight": 1
   },
   {
+    "id": "PD-ALLERGY",
+    "name": "Norethisterone allergy",
+    "category": "condition",
+    "keywords": [
+      "norethisterone allergy", "norethisterone hypersensitivity",
+      "allergy to norethisterone", "anaphylaxis norethisterone",
+      "angioedema norethisterone", "utovlan allergy", "primolut allergy"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
     "id": "PD-VTE",
-    "name": "Thrombosis / VTE",
+    "name": "Blood clots / thrombophilia",
     "category": "condition",
     "keywords": [
       "venous thromboembolism", "VTE", "deep vein thrombosis", "DVT",
       "pulmonary embolism", "PE", "thrombosis", "thromboembolism",
+      "retinal thrombosis", "retinal vein thrombosis", "retinal artery thrombosis",
       "Factor V Leiden", "prothrombin mutation", "antiphospholipid",
-      "thrombophilia", "hepatic vein thrombosis", "portal vein thrombosis",
-      "hyperhomocysteinaemia", "hyperhomocysteinemia"
+      "antiphospholipid syndrome", "thrombophilia", "hyperhomocysteinaemia",
+      "hyperhomocysteinemia", "hepatic vein thrombosis", "portal vein thrombosis",
+      "family history DVT", "family history pulmonary embolism",
+      "family history thrombosis", "idiopathic DVT", "idiopathic PE"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "PD-CV",
-    "name": "Cardiovascular disease",
+    "name": "Arterial disease",
     "category": "condition",
     "keywords": [
-      "ischaemic heart disease", "IHD", "myocardial infarction", "heart attack",
-      "angina", "coronary artery disease", "coronary heart disease",
-      "cerebrovascular disease", "stroke", "cerebrovascular accident",
-      "transient ischaemic attack", "TIA", "peripheral arterial disease",
-      "atherosclerosis", "arterial thrombosis"
+      "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
+      "angina", "unstable angina", "ischaemic heart disease", "IHD",
+      "coronary artery disease", "coronary heart disease", "coronary thrombosis",
+      "stroke", "cerebrovascular accident", "CVA",
+      "transient ischaemic attack", "TIA", "arterial thrombosis",
+      "arterial thromboembolism", "peripheral arterial disease",
+      "ischaemic stroke", "haemorrhagic stroke"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "PD-LIVER",
-    "name": "Liver disease",
+    "name": "Liver disease & pregnancy liver reactions",
     "category": "condition",
     "keywords": [
       "liver disease", "cirrhosis", "jaundice", "cholestasis", "hepatitis",
-      "hepatic failure", "end stage liver", "portal hypertension",
-      "hepatic adenoma", "liver tumour", "liver tumor", "hepatocellular carcinoma",
-      "Dubin-Johnson", "Rotor syndrome", "disturbance of liver function",
-      "jaundice with previous", "pruritus with previous"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "PD-BLEED",
-    "name": "Undiagnosed vaginal bleeding",
-    "category": "condition",
-    "keywords": [
-      "vaginal bleeding", "postmenopausal bleeding", "intermenstrual bleeding",
-      "abnormal uterine bleeding", "dysfunctional uterine bleeding",
-      "irregular bleeding", "menorrhagia undiagnosed", "unexplained bleeding"
+      "active hepatitis", "hepatic failure", "end stage liver", "liver failure",
+      "portal hypertension", "hepatic adenoma", "liver tumour", "liver tumor",
+      "hepatocellular carcinoma", "liver mass", "liver function abnormal",
+      "abnormal liver function", "LFT abnormal", "obstetric cholestasis",
+      "intrahepatic cholestasis of pregnancy", "idiopathic jaundice pregnancy",
+      "pemphigoid gestationis", "herpes gestationis", "gestational pemphigoid",
+      "severe pruritus pregnancy", "Dubin-Johnson", "Rotor syndrome", "Rotor's syndrome"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "PD-CANCER",
-    "name": "Hormone-sensitive cancer",
+    "name": "Hormone-sensitive cancer & breast red flags",
     "category": "condition",
     "keywords": [
-      "breast cancer", "breast carcinoma", "endometrial cancer", "ovarian cancer",
-      "hormone receptor positive", "oestrogen receptor", "estrogen receptor",
-      "malignant neoplasm", "carcinoma of breast", "endometrial hyperplasia",
-      "womb cancer", "uterine cancer", "cervical cancer"
+      "breast cancer", "breast carcinoma", "breast lump", "breast mass",
+      "nipple discharge", "mammary carcinoma", "endometrial cancer",
+      "endometrial carcinoma", "endometrial hyperplasia", "ovarian cancer",
+      "ovarian carcinoma", "cervical cancer", "cervical carcinoma",
+      "womb cancer", "uterine cancer", "genital tract cancer",
+      "gynaecological cancer", "gynecological cancer", "hormone receptor positive",
+      "oestrogen receptor positive", "estrogen receptor positive",
+      "malignant neoplasm", "active cancer", "malignancy", "carcinoma",
+      "chemotherapy", "immunotherapy", "radiotherapy", "radiation therapy",
+      "systemic anticancer", "anticancer treatment"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-BLEED",
+    "name": "Abnormal / undiagnosed vaginal bleeding",
+    "category": "condition",
+    "keywords": [
+      "vaginal bleeding", "postmenopausal bleeding", "intermenstrual bleeding",
+      "abnormal uterine bleeding", "dysfunctional uterine bleeding",
+      "irregular bleeding", "unexplained bleeding", "bleeding between periods",
+      "breakthrough bleeding undiagnosed", "postcoital bleeding",
+      "bleeding after sex", "menorrhagia undiagnosed", "untreated endometrial hyperplasia"
     ],
     "fail_if_found": true,
     "weight": 1
@@ -94,34 +114,181 @@
     "category": "condition",
     "keywords": [
       "migraine with aura", "migraine aura", "focal migraine",
-      "hemiplegic migraine", "migraine with focal"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "PD-MED",
-    "name": "Period delay medication",
-    "category": "medication",
-    "keywords": [
-      "norethisterone", "utovlan", "primolut", "period delay",
-      "medroxyprogesterone", "provera", "Primolut N", "Primolut Norethisterone"
+      "hemiplegic migraine", "migraine with focal", "migraine with flashing",
+      "migraine with numbness", "classic migraine", "complicated migraine"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "PD-OTHER",
-    "name": "Other",
+    "name": "Other contraindications",
     "category": "condition",
     "keywords": [
+      "porphyria", "acute porphyria", "ulcerative colitis", "Crohn",
+      "Crohn's disease", "inflammatory bowel disease", "IBD",
       "systemic lupus", "SLE", "lupus erythematosus",
-      "porphyria", "sickle cell", "hereditary angioedema",
-      "Addison", "Cushing", "uncontrolled hypertension",
-      "severe hypertension", "diabetes with angiopathy",
-      "gestational pemphigoid", "herpes gestationis", "chorea",
-      "otosclerosis", "varicose veins with thrombophlebitis",
-      "hyperlipidaemia with vascular", "hyperlipidemia with vascular"
+      "sickle cell", "sickle-cell", "sickle cell disease",
+      "rheumatoid arthritis", "rheumatoid disease",
+      "heart failure", "NYHA", "cardiac failure", "severe renal impairment",
+      "end stage renal", "ESRD", "kidney failure", "renal failure",
+      "hypertension", "high blood pressure", "uncontrolled hypertension",
+      "severe hypertension", "dyslipidaemia", "dyslipidemia",
+      "hypercholesterolaemia", "hypercholesterolemia", "hypertriglyceridaemia",
+      "hypertriglyceridemia", "migraine", "severe headache",
+      "epilep", "seizure", "convulsion", "brain injury",
+      "major surgery", "immobilised", "immobilized", "bedbound", "bed bound",
+      "cholecystectomy planned", "awaiting cholecystectomy",
+      "gallstone", "gallstones", "cholecystitis", "cholelithiasis",
+      "gallbladder", "gall bladder", "diabetes", "diabetic",
+      "diabetic retinopathy", "diabetic nephropathy", "diabetic neuropathy",
+      "diabetic nephropathy", "poorly controlled diabetes",
+      "asthma", "kidney disease", "chronic kidney disease", "CKD",
+      "otosclerosis", "chorea", "Sydenham chorea", "varicose veins thrombophlebitis"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-NORETH",
+    "name": "Norethisterone / period delay products",
+    "category": "medication",
+    "keywords": [
+      "norethisterone", "Norethisterone", "utovlan", "Utovlan",
+      "primolut", "Primolut", "Primolut N", "Primolut Norethisterone",
+      "period delay", "postpone menstruation", "delay period",
+      "Wockhardt norethisterone", "medroxyprogesterone period delay"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-ANTICOAG",
+    "name": "Anticoagulants",
+    "category": "medication",
+    "keywords": [
+      "warfarin", "Warfarin", "acenocoumarol", "phenindione",
+      "apixaban", "Apixaban", "Eliquis", "rivaroxaban", "Rivaroxaban", "Xarelto",
+      "edoxaban", "Edoxaban", "Lixiana", "dabigatran", "Dabigatran", "Pradaxa",
+      "enoxaparin", "Enoxaparin", "Clexane", "dalteparin", "Dalteparin", "Fragmin",
+      "tinzaparin", "Tinzaparin", "Innohep", "fondaparinux", "Fondaparinux", "Arixtra",
+      "heparin", "Heparin", "anticoagulant", "DOAC", "blood thinner"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-EPILEPSY",
+    "name": "Antiepileptic medicines",
+    "category": "medication",
+    "keywords": [
+      "carbamazepine", "Carbamazepine", "Tegretol", "phenytoin", "Phenytoin",
+      "Epanutin", "Dilantin", "phenobarbital", "phenobarbitone", "Phenobarbital",
+      "primidone", "Primidone", "Mysoline", "oxcarbazepine", "Trileptal",
+      "eslicarbazepine", "Zebinix", "topiramate", "Topiramate", "Topamax",
+      "felbamate", "sodium valproate", "valproate", "Valproate", "Epilim",
+      "lamotrigine", "Lamotrigine", "Lamictal", "levetiracetam", "Levetiracetam", "Keppra",
+      "brivaracetam", "Briviact", "lacosamide", "Vimpat", "zonisamide", "Zonisamide",
+      "clobazam", "Frisium", "clonazepam", "Clonazepam", "perampanel", "Fycompa",
+      "rufinamide", "Inovelon", "ethosuximide", "gabapentin", "Gabapentin",
+      "pregabalin", "Pregabalin", "Lyrica", "tiagabine", "vigabatrin", "Sabril",
+      "cenobamate", "Ontozry"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-INDUCER",
+    "name": "Enzyme-inducing medicines",
+    "category": "medication",
+    "keywords": [
+      "rifampicin", "Rifampicin", "rifabutin", "Rifabutin", "rifapentine",
+      "efavirenz", "Efavirenz", "nevirapine", "Nevirapine", "ritonavir", "Ritonavir",
+      "bosentan", "Bosentan", "griseofulvin", "Griseofulvin",
+      "St John's Wort", "St Johns Wort", "Hypericum perforatum", "hypericum",
+      "aminoglutethimide", "enzyme inducer", "CYP3A4 inducer"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-ONCOLOGY",
+    "name": "Cancer treatments",
+    "category": "medication",
+    "keywords": [
+      "tamoxifen", "Tamoxifen", "anastrozole", "Anastrozole", "Arimidex",
+      "letrozole", "Letrozole", "Femara", "exemestane", "Exemestane", "Aromasin",
+      "goserelin", "Goserelin", "Zoladex", "leuprorelin", "Leuprorelin", "Prostap",
+      "abiraterone", "Abiraterone", "Zytiga", "enzalutamide", "Enzalutamide", "Xtandi",
+      "targeted cancer therapy", "checkpoint inhibitor", "pembrolizumab", "nivolumab",
+      "trastuzumab", "Herceptin", "palbociclib", "ribociclib", "abemaciclib"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-HORMONE",
+    "name": "Hormonal contraception & hormone treatments",
+    "category": "medication",
+    "keywords": [
+      "combined oral contraceptive", "combined pill", "contraceptive pill",
+      "microgynon", "Microgynon", "yasmin", "Yasmin", "cilest", "Cilest",
+      "loestrin", "Loestrin", "rigevidon", "Rigevidon", "marvelon", "Marvelon",
+      "cerazette", "Cerazette", "micronor", "Micronor", "mini pill", "minipill",
+      "progestogen-only pill", "POP", "desogestrel", "levonorgestrel contraceptive",
+      "nexplanon", "Nexplanon", "implanon", "Implanon", "contraceptive implant",
+      "depo-provera", "Depo-Provera", "medroxyprogesterone injection",
+      "contraceptive injection", "evra", "Evra", "contraceptive patch",
+      "nuvaring", "NuvaRing", "vaginal ring contraceptive",
+      "mirena", "Mirena", "kyleena", "Kyleena", "jaydess", "Jaydess",
+      "levosert", "hormonal coil", "hormonal IUS", "hormonal intrauterine",
+      "ethinylestradiol", "ethinyl estradiol", "drospirenone", "gestodene",
+      "hormone replacement", "HRT", "oestrogen therapy", "estrogen therapy",
+      "ulipristal", "Ulipristal", "ellaOne", "ella One", "emergency contraception"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-HIV-HCV",
+    "name": "HIV & hepatitis C treatments",
+    "category": "medication",
+    "keywords": [
+      "ombitasvir", "paritaprevir", "dasabuvir", "Viekirax", "Exviera",
+      "HIV treatment", "antiretroviral", "HAART", "tenofovir", "Tenofovir",
+      "emtricitabine", "abacavir", "lamivudine HIV", "dolutegravir", "Dolutegravir",
+      "bictegravir", "cobicistat", "hepatitis C treatment", "sofosbuvir", "Sofosbuvir",
+      "ledipasvir", "Harvoni", "glecaprevir", "pibrentasvir", "Maviret"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-IMMUNO",
+    "name": "Immunosuppressants",
+    "category": "medication",
+    "keywords": [
+      "ciclosporin", "Ciclosporin", "cyclosporin", "Cyclosporin",
+      "Neoral", "Sandimmun", "tacrolimus", "Tacrolimus", "Prograf", "Advagraf"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED-CHRONIC",
+    "name": "Diabetes, BP & cholesterol medicines",
+    "category": "medication",
+    "keywords": [
+      "metformin", "Metformin", "gliclazide", "Gliclazide", "Diamicron",
+      "dapagliflozin", "Dapagliflozin", "Forxiga", "empagliflozin", "Empagliflozin", "Jardiance",
+      "sitagliptin", "Sitagliptin", "Januvia", "pioglitazone", "Pioglitazone", "Actos",
+      "semaglutide", "Semaglutide", "Ozempic", "Rybelsus", "Wegovy",
+      "tirzepatide", "Tirzepatide", "Mounjaro", "insulin", "Insulin",
+      "atorvastatin", "Atorvastatin", "Lipitor", "simvastatin", "Simvastatin",
+      "rosuvastatin", "Rosuvastatin", "Crestor", "pravastatin", "Pravastatin",
+      "amlodipine", "Amlodipine", "ramipril", "Ramipril", "lisinopril", "Lisinopril",
+      "candesartan", "Candesartan", "losartan", "Losartan", "bisoprolol", "Bisoprolol",
+      "atenolol", "Atenolol", "indapamide", "Indapamide"
     ],
     "fail_if_found": true,
     "weight": 1

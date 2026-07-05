@@ -1,57 +1,105 @@
 [
   {
-    "id": "hormone-cancer",
-    "label": "Hormone-sensitive cancer",
+    "id": "pregnancy-birth",
+    "label": "Pregnancy, breastfeeding & recent birth",
     "keywords": [
-      "breast cancer", "breast carcinoma", "endometrial cancer", "ovarian cancer",
-      "hormone receptor positive", "oestrogen receptor", "estrogen receptor",
-      "endometrial hyperplasia", "womb cancer", "uterine cancer", "cervical cancer"
+      "pregn", "gestation", "breastfeeding", "lactation", "postpartum", "given birth"
     ]
   },
   {
     "id": "thrombosis",
-    "label": "Thrombosis / VTE",
+    "label": "Blood clots / thrombophilia",
     "keywords": [
-      "venous thromboembolism", "VTE", "deep vein thrombosis", "DVT",
-      "pulmonary embolism", "PE", "thrombosis", "thromboembolism",
-      "Factor V Leiden", "prothrombin mutation", "antiphospholipid",
-      "thrombophilia", "hyperhomocysteinaemia"
+      "venous thromboembolism", "VTE", "DVT", "pulmonary embolism", "PE",
+      "thrombophilia", "antiphospholipid", "retinal thrombosis", "Factor V Leiden"
     ]
   },
   {
-    "id": "cardiovascular",
-    "label": "Cardiovascular",
+    "id": "arterial",
+    "label": "Arterial disease",
     "keywords": [
-      "ischaemic heart disease", "IHD", "myocardial infarction", "heart attack",
-      "angina", "coronary artery disease", "stroke", "cerebrovascular accident",
-      "transient ischaemic attack", "TIA", "peripheral arterial disease"
+      "myocardial infarction", "heart attack", "angina", "stroke", "TIA",
+      "cerebrovascular accident", "arterial thrombosis"
     ]
   },
   {
     "id": "liver",
     "label": "Liver disease",
     "keywords": [
-      "liver disease", "cirrhosis", "jaundice", "cholestasis", "hepatitis",
-      "hepatic failure", "end stage liver", "hepatic adenoma", "liver tumour",
+      "cirrhosis", "hepatitis", "jaundice", "cholestasis", "hepatic adenoma",
+      "liver tumour", "obstetric cholestasis", "pemphigoid gestationis",
       "Dubin-Johnson", "Rotor syndrome"
     ]
   },
   {
-    "id": "bleeding",
-    "label": "Undiagnosed bleeding",
+    "id": "cancer",
+    "label": "Cancer & breast red flags",
     "keywords": [
-      "vaginal bleeding", "postmenopausal bleeding", "intermenstrual bleeding",
-      "abnormal uterine bleeding", "dysfunctional uterine bleeding",
-      "irregular bleeding", "unexplained bleeding"
+      "breast cancer", "endometrial cancer", "ovarian cancer", "cervical cancer",
+      "breast lump", "nipple discharge", "chemotherapy", "immunotherapy", "malignancy"
     ]
   },
   {
-    "id": "other",
-    "label": "Other exclusions",
+    "id": "bleeding",
+    "label": "Abnormal bleeding",
     "keywords": [
-      "systemic lupus", "SLE", "porphyria", "sickle cell", "hereditary angioedema",
-      "Addison", "Cushing", "uncontrolled hypertension", "gestational pemphigoid",
-      "chorea", "otosclerosis", "migraine with aura", "hemiplegic migraine"
+      "intermenstrual bleeding", "abnormal uterine bleeding", "postmenopausal bleeding",
+      "bleeding between periods", "endometrial hyperplasia"
+    ]
+  },
+  {
+    "id": "vte-risk-conditions",
+    "label": "VTE-risk conditions (IBD, SLE, sickle cell, etc.)",
+    "keywords": [
+      "ulcerative colitis", "Crohn", "systemic lupus", "SLE", "sickle cell",
+      "rheumatoid arthritis", "hypertension", "dyslipidaemia", "migraine",
+      "porphyria", "gallstone", "cholecystitis", "diabetes", "heart failure"
+    ]
+  },
+  {
+    "id": "anticoagulants",
+    "label": "Anticoagulants",
+    "keywords": [
+      "warfarin", "apixaban", "rivaroxaban", "edoxaban", "dabigatran",
+      "enoxaparin", "dalteparin", "heparin", "fondaparinux"
+    ]
+  },
+  {
+    "id": "antiepileptics",
+    "label": "Antiepileptic medicines",
+    "keywords": [
+      "carbamazepine", "phenytoin", "lamotrigine", "levetiracetam", "topiramate",
+      "sodium valproate", "gabapentin", "pregabalin"
+    ]
+  },
+  {
+    "id": "enzyme-inducers",
+    "label": "Enzyme inducers",
+    "keywords": [
+      "rifampicin", "rifabutin", "efavirenz", "ritonavir", "St John's Wort", "bosentan"
+    ]
+  },
+  {
+    "id": "hormonal-contraception",
+    "label": "Hormonal contraception",
+    "keywords": [
+      "combined pill", "microgynon", "cerazette", "nexplanon", "depo-provera",
+      "mirena", "evra", "nuvaring", "hormonal coil", "ethinylestradiol"
+    ]
+  },
+  {
+    "id": "oncology-meds",
+    "label": "Cancer treatments",
+    "keywords": [
+      "tamoxifen", "anastrozole", "letrozole", "goserelin", "leuprorelin",
+      "abiraterone", "enzalutamide"
+    ]
+  },
+  {
+    "id": "norethisterone",
+    "label": "Norethisterone / period delay",
+    "keywords": [
+      "norethisterone", "utovlan", "primolut", "period delay"
     ]
   }
 ]

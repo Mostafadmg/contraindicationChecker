@@ -67,7 +67,9 @@
 
     const groups = await loadKeywordGroupsForCondition(entry);
     if (groups?.length) {
-      const groupedRule = rules.find((rule) => groupedRuleId(rule.id));
+      const groupedRule = rules.find((rule) => groupedRuleId(rule.id))
+        || rules.find((rule) => /-OTHER$/i.test(rule.id))
+        || rules.find((rule) => rule.name === 'Other' || rule.name?.includes('Other'));
       if (groupedRule) groupedRule.keywordGroups = groups;
     }
 
