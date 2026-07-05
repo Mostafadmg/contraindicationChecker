@@ -12,18 +12,33 @@ const bundlePath = path.join(__dirname, '..', 'compiled', 'keywords-tool.js');
 let src = fs.readFileSync(bundlePath, 'utf8');
 
 if (src.includes('function edmGetRules()')) {
-  console.log('keywords-tool.js already patched — skipping');
+  if (src.includes('const EDM_DEFAULT_RULES=n=[')) {
+    src = src.replace('const EDM_DEFAULT_RULES=n=[', 'const EDM_DEFAULT_RULES=[');
+    fs.writeFileSync(bundlePath, src, 'utf8');
+    console.log('Fixed malformed EDM_DEFAULT_RULES declaration');
+  } else {
+    console.log('keywords-tool.js already patched — skipping');
+  }
   process.exit(0);
 }
 
-const start = src.indexOf('const sn=[');
+const markers = ['const sn=n=[', 'const sn=['];
+let start = -1;
+let arrayStart = -1;
+for (const marker of markers) {
+  start = src.indexOf(marker);
+  if (start >= 0) {
+    arrayStart = start + marker.lastIndexOf('[');
+    break;
+  }
+}
 if (start < 0) {
-  throw new Error('Could not find embedded rules array (const sn=[)');
+  throw new Error('Could not find embedded rules array (const sn=[ or const sn=n=[)');
 }
 
 let depth = 0;
 let end = -1;
-for (let i = start + 7; i < src.length; i += 1) {
+for (let i = arrayStart; i < src.length; i += 1) {
   if (src[i] === '[') depth += 1;
   if (src[i] === ']') {
     depth -= 1;
@@ -35,7 +50,7 @@ for (let i = start + 7; i < src.length; i += 1) {
 }
 if (end < 0) throw new Error('Could not find end of rules array');
 
-const rulesArray = src.slice(start + 7, end + 1);
+const rulesArray = src.slice(arrayStart, end + 1);
 const prefix = src.slice(0, start);
 const suffix = src.slice(end + 1);
 
