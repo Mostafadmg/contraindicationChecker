@@ -9,7 +9,17 @@ web-ext-artifacts/
 *.zip
 .cursor/
 
-# Local MedExpress reference copy — not part of this extension release
+# ---------------------------------------------------------------------------
+# MedExpress SCR — local reference copy only. NEVER commit or push to GitHub.
+# Lives beside this repo at: ../medexpress SCR/ (outside git by default).
+# These patterns also block it if the folder is ever copied inside edm-scr-prescreen.
+# ---------------------------------------------------------------------------
 medexpress/
 medexpress SCR/
+medexpress SCR/**
+MedExpress SCR/
+MedExpress SCR/**
+medexpress-scr/
+medexpress_scr/
 **/medexpress SCR/
+**/MedExpress SCR/
