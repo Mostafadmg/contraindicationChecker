@@ -33,11 +33,17 @@
   };
 
   const RULE_NAME_HINTS = {
-    insulin: 'time-sensitive',
-    medication: 'time-sensitive',
     'eating disorders': 'ORL-06',
     'eating disorder': 'ORL-06',
   };
+
+  const ABSOLUTE_MED_RULE_NAMES = new Set([
+    'insulin',
+    'oral diabetic',
+    'narrow index',
+    'narrow therapeutic index',
+    'nti',
+  ]);
 
   const GLP1_MARKERS = ['wegovy', 'mounjaro', 'semaglutide', 'tirzepatide', 'liraglutide', 'saxenda', 'ozempic', 'glp-1', 'glp1'];
 
@@ -162,6 +168,9 @@
     if (!snippet) {
       const excerptEl = card.querySelector('.bg-white.border p.italic, .bg-white.border p.text-slate-800');
       snippet = excerptEl?.textContent?.replace(/^[\s"]+|[\s"]+$/g, '').trim() || '';
+      if (!snippet) {
+        snippet = card.querySelector('p.text-sm.text-red-800, p.text-sm.text-red-700, p.text-sm')?.textContent?.trim() || '';
+      }
       if (snippet) card.dataset.edmSnippet = snippet;
     }
 
@@ -267,21 +276,15 @@
 
     const ruleName = ctx.ruleName.toLowerCase();
 
-    if (ruleName === 'insulin') {
-      const diabeticRule = rules.find((r) => r.id === 'TS-DIABETIC');
-      if (diabeticRule) {
-        const match = findMedRuleMatch(ctx, diabeticRule);
-        if (!match || !(match.group.id === 'insulin' && isGlp1Product(ctx.combined))) {
-          return { type: 'time-sensitive-med', rule: diabeticRule, match };
-        }
-      }
+    if (ruleName === 'insulin' || ABSOLUTE_MED_RULE_NAMES.has(ruleName)) {
       return null;
     }
 
     for (const rule of rules) {
+      if (rule.type === 'time-sensitive-condition') continue;
       const match = findMedRuleMatch(ctx, rule);
       if (match) {
-        if (match.group.id === 'insulin' && isGlp1Product(ctx.combined)) continue;
+        if (match.group?.id === 'insulin' && isGlp1Product(ctx.combined)) continue;
         return { type: 'time-sensitive-med', rule, match };
       }
     }
@@ -404,12 +407,12 @@
 
     const medMatch = findMedicationMatch(ctx, rule);
     if (medMatch) {
-      if (medMatch.group.id === 'insulin' && isGlp1Product(ctx.combined)) return null;
+      if (medMatch.group?.id === 'insulin' && isGlp1Product(ctx.combined)) return null;
       return { type: 'medications-absolute', rule, match: medMatch };
     }
 
     const ruleName = ctx.ruleName.toLowerCase();
-    if (ruleName === 'insulin' || ruleName === 'medication') {
+    if (ruleName === 'insulin' || ABSOLUTE_MED_RULE_NAMES.has(ruleName)) {
       return { type: 'medications-absolute', rule, match: null };
     }
 
@@ -501,6 +504,15 @@
     return { type: 'clinical-details', rule: scored[0].rule };
   }
 
+  function tagMatchesText(text, tag) {
+    const lower = tag.toLowerCase();
+    if (lower.length <= 6) {
+      const escaped = lower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+    }
+    return text.includes(lower);
+  }
+
   function scorePatientAssessmentRule(rule, ctx) {
     const text = ctx.combined;
     if (rule.excludeTags?.some((tag) => text.includes(tag.toLowerCase()))) return null;
@@ -508,7 +520,7 @@
     let score = 0;
     for (const tag of rule.searchTags || []) {
       const lower = tag.toLowerCase();
-      if (text.includes(lower)) {
+      if (tagMatchesText(text, lower)) {
         const weight = lower.length + (ctx.keyword.toLowerCase().includes(lower) ? 20 : 0);
         if (weight > score) score = weight;
       }
@@ -649,11 +661,13 @@
     const cells = Array.from(row.querySelectorAll('td.scr-table__cell:not(.scr-table__cell--spacer)'));
     for (const cell of cells) {
       const text = cell.querySelector('p')?.textContent?.trim() || '';
-      if (/^(entered|prescribed|last issued|authorised)/i.test(text)) return text;
+      if (/^(entered|prescribed|last issued|authorised|recorded|onset|start date|ended|resolved)/i.test(text)) {
+        return text;
+      }
     }
 
-    if (cells.length >= 2) {
-      const dateText = cells[1].querySelector('p')?.textContent?.trim() || '';
+    for (let i = 1; i < cells.length; i += 1) {
+      const dateText = cells[i].querySelector('p')?.textContent?.trim() || '';
       if (dateText && dateText !== '—' && /\d/.test(dateText)) return dateText;
     }
 
@@ -771,7 +785,7 @@
 
   function parseDate(raw) {
     if (!raw) return null;
-    const t = raw.trim().replace(/^(entered|prescribed|last issued|authorised(?:\s*\([^)]*\))?)\s*:\s*/i, '');
+    const t = raw.trim().replace(/^(entered|prescribed|last issued|authorised(?:\s*\([^)]*\))?|recorded|onset|start date|ended|resolved)\s*:\s*/i, '');
     let m = t.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/i);
     if (m) {
       const month = MONTHS[m[2].toLowerCase()];
@@ -1315,18 +1329,20 @@
       return;
     }
 
-    const weightLossRule = (RULES.conditions || []).find((r) => r.id === 'ORL-26');
-    if (weightLossRule && scoreConditionRule(weightLossRule, ctx)) {
-      const assessment = assessWeightLossInjectionOverlap(ctx);
-      if (assessment.overlap || assessment.status === 'reject') {
-        card.classList.add('edm-finding-card--time-reject');
-      } else {
-        card.classList.add('edm-finding-card--time-caution');
-        btn?.classList.add('edm-advice-btn--caution');
+    if (isGlp1Product(ctx.combined)) {
+      const weightLossRule = (RULES.conditions || []).find((r) => r.id === 'ORL-26');
+      if (weightLossRule && scoreConditionRule(weightLossRule, ctx)) {
+        const assessment = assessWeightLossInjectionOverlap(ctx);
+        if (assessment.overlap || assessment.status === 'reject') {
+          card.classList.add('edm-finding-card--time-reject');
+        } else {
+          card.classList.add('edm-finding-card--time-caution');
+          btn?.classList.add('edm-advice-btn--caution');
+        }
+        card.dataset.edmAdviceCategory = 'weight-loss-injection';
+        card.dataset.edmOverlapStatus = assessment.status;
+        return;
       }
-      card.dataset.edmAdviceCategory = 'weight-loss-injection';
-      card.dataset.edmOverlapStatus = assessment.status;
-      return;
     }
 
     delete card.dataset.edmAdviceCategory;
@@ -1336,6 +1352,8 @@
 
   function enhanceFindingAdvice() {
     document.querySelectorAll('#root .sticky.top-4 .bg-red-50.cursor-pointer').forEach((card) => {
+      if (card.hidden || card.dataset.edmDuplicateFinding === '1') return;
+
       const badgeArea = card.querySelector('.flex.gap-2.items-center, .flex.gap-2');
       if (!badgeArea) return;
 

@@ -850,6 +850,16 @@ body.edm-advice-modal-open {
   box-shadow: 0 4px 14px rgba(217, 119, 6, 0.14) !important;
 }
 
+#root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-reject h4,
+#root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-reject .text-red-800,
+#root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-reject .text-red-700 {
+  color: #991b1b !important;
+}
+
+#root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-reject .edm-finding-date {
+  color: #991b1b !important;
+}
+
 #root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-caution h4,
 #root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-caution .text-red-800,
 #root .sticky.top-4 .bg-red-50.cursor-pointer.edm-finding-card--time-caution .text-red-700 {

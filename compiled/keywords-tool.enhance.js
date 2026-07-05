@@ -270,6 +270,15 @@
     trigger.setAttribute('aria-expanded', 'false');
   }
 
+  function updateConditionBadge(entry) {
+    const badge = document.getElementById('edm-condition-badge');
+    if (!badge || !entry) return;
+    badge.textContent = `${entry.icon ? entry.icon + ' ' : ''}${entry.label}`.trim();
+    badge.hidden = false;
+  }
+
+  document.addEventListener('edm-condition-applied', (e) => updateConditionBadge(e.detail));
+
   function enhanceAppHeader() {
     const root = document.getElementById('root');
     if (!root) return;
@@ -307,6 +316,12 @@
       subtitle.classList.add('edm-app-header__subtitle');
       titles.appendChild(subtitle);
     }
+
+    const conditionBadge = document.createElement('span');
+    conditionBadge.className = 'edm-app-header__condition';
+    conditionBadge.id = 'edm-condition-badge';
+    conditionBadge.hidden = true;
+    titles.appendChild(conditionBadge);
 
     brand.appendChild(titles);
 
@@ -352,6 +367,16 @@
 
     header.append(brand, actions);
     legacyHeader.replaceWith(header);
+
+    if (typeof chrome?.storage?.local !== 'undefined') {
+      fetch(chrome.runtime.getURL('src/config/conditions.json'))
+        .then((r) => r.json())
+        .then((conditions) => chrome.storage.local.get('edmSelectedCondition').then((stored) => {
+          const active = conditions.find((c) => c.id === (stored.edmSelectedCondition || 'weight-loss'));
+          if (active) updateConditionBadge(active);
+        }))
+        .catch(() => {});
+    }
 
     const shell = root.querySelector('.px-2.py-4');
     if (shell) shell.classList.add('edm-app-shell');
@@ -1076,8 +1101,10 @@
     const prescribed = /^prescribed\s*:/i.test(raw);
     const lastIssued = /^last issued\s*:/i.test(raw);
     const authorised = /^authorised/i.test(raw);
+    const recorded = /^recorded\s*:/i.test(raw);
+    const onset = /^onset\s*:/i.test(raw);
     const cleaned = raw
-      .replace(/^(entered|prescribed|last issued|authorised(?:\s*\([^)]*\))?)\s*:\s*/i, '')
+      .replace(/^(entered|prescribed|last issued|authorised(?:\s*\([^)]*\))?|recorded|onset|start date|ended|resolved)\s*:\s*/i, '')
       .trim();
     const parsed = parseObservationDate(cleaned);
     const formatted = parsed && !Number.isNaN(parsed.getTime())
@@ -1087,7 +1114,58 @@
     if (prescribed) return `Prescribed ${formatted}`;
     if (lastIssued) return `Last issued ${formatted}`;
     if (authorised) return `Authorised ${formatted}`;
+    if (recorded) return `Recorded ${formatted}`;
+    if (onset) return `Onset ${formatted}`;
     return formatted;
+  }
+
+  function getFindingSnippet(card) {
+    if (card.dataset.edmSnippet) return card.dataset.edmSnippet;
+
+    const excerptBox = card.querySelector('.bg-white.border.rounded.p-3');
+    const excerptEl = excerptBox?.querySelector('p.text-sm.text-slate-800.italic, p.italic');
+    const excerptSnippet = excerptEl?.textContent?.replace(/^[\s"]+|[\s"]+$/g, '').trim() || '';
+    if (excerptSnippet) return excerptSnippet;
+
+    const inlineSnippet = card.querySelector('p.text-sm.text-red-800, p.text-sm.text-red-700, p.text-sm')?.textContent?.trim() || '';
+    return inlineSnippet;
+  }
+
+  function getFindingCardKey(card) {
+    const titleEl = card.querySelector('h4');
+    const titleClone = titleEl?.cloneNode(true);
+    titleClone?.querySelector('.edm-finding-date')?.remove();
+    const title = card.dataset.edmFindingTitle
+      || titleClone?.textContent?.trim()
+      || titleEl?.textContent?.trim()
+      || '';
+    const snippet = getFindingSnippet(card);
+    return `${title}::${snippet}`.toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function dedupeFindingCards() {
+    const list = getFindingCardsList();
+    if (!list) return;
+
+    const cards = Array.from(list.querySelectorAll(':scope > .bg-red-50.cursor-pointer'));
+    const seen = new Map();
+
+    cards.forEach((card) => {
+      const key = getFindingCardKey(card);
+      if (!key || key === '::') return;
+
+      const prior = seen.get(key);
+      if (prior) {
+        card.hidden = true;
+        card.dataset.edmDuplicateFinding = '1';
+        card.classList.remove('edm-finding-card--active');
+        return;
+      }
+
+      seen.set(key, card);
+      card.hidden = false;
+      delete card.dataset.edmDuplicateFinding;
+    });
   }
 
   function getMedicationRowForMark(mark) {
@@ -1111,11 +1189,13 @@
     const cells = Array.from(row.querySelectorAll('td.scr-table__cell:not(.scr-table__cell--spacer)'));
     for (const cell of cells) {
       const text = cell.querySelector('p')?.textContent?.trim() || '';
-      if (/^(entered|prescribed|last issued|authorised)/i.test(text)) return text;
+      if (/^(entered|prescribed|last issued|authorised|recorded|onset|start date|ended|resolved)/i.test(text)) {
+        return text;
+      }
     }
 
-    if (cells.length >= 2) {
-      const dateText = cells[1].querySelector('p')?.textContent?.trim() || '';
+    for (let i = 1; i < cells.length; i += 1) {
+      const dateText = cells[i].querySelector('p')?.textContent?.trim() || '';
       if (dateText && dateText !== '—' && /\d/.test(dateText)) return dateText;
     }
 
@@ -1157,26 +1237,13 @@
     if (row) row.classList.add('edm-finding-row-active');
   }
 
-  function compactFindingCardExcerpt(card) {
-    const excerptBox = card.querySelector('.bg-white.border.rounded.p-3');
-    if (!excerptBox) return;
-
-    const snippetEl = excerptBox.querySelector('p.text-sm.text-slate-800.italic, p.italic');
-    const snippet = snippetEl?.textContent?.replace(/^[\s"]+|[\s"]+$/g, '').trim() || '';
-    if (snippet) card.dataset.edmSnippet = snippet;
-
-    excerptBox.remove();
-  }
-
   function syncFindingCardDate(card) {
     const titleEl = card.querySelector('h4');
     const findingIndex = getFindingIndex(card);
     let dateRaw = findingIndex != null ? getDateFromFindingMark(findingIndex) : null;
 
     if (!dateRaw) {
-      const excerptBox = card.querySelector('.bg-white.border.rounded.p-3');
-      const snippetEl = excerptBox?.querySelector('p.text-sm.text-slate-800.italic, p.italic');
-      const snippet = snippetEl?.textContent?.replace(/^[\s"]+|[\s"]+$/g, '').trim() || '';
+      const snippet = getFindingSnippet(card);
       const titleClone = titleEl?.cloneNode(true);
       titleClone?.querySelector('.edm-finding-date')?.remove();
       const title = titleClone?.textContent?.trim() || '';
@@ -1188,7 +1255,7 @@
       return;
     }
 
-    if (!/\d/.test(dateRaw) && !/^(entered|prescribed|last issued|authorised)/i.test(dateRaw)) {
+    if (!/\d/.test(dateRaw) && !/^(entered|prescribed|last issued|authorised|recorded|onset)/i.test(dateRaw)) {
       titleEl?.querySelector('.edm-finding-date')?.remove();
       return;
     }
@@ -1208,6 +1275,15 @@
       titleEl.appendChild(dateEl);
     }
     dateEl.textContent = formatFindingDate(dateRaw);
+  }
+
+  function compactFindingCardExcerpt(card) {
+    const excerptBox = card.querySelector('.bg-white.border.rounded.p-3');
+    const snippet = getFindingSnippet(card);
+    if (snippet) card.dataset.edmSnippet = snippet;
+
+    if (!excerptBox) return;
+    excerptBox.remove();
   }
 
   function enhanceFindingCards() {
@@ -1241,6 +1317,8 @@
         }
       });
     });
+
+    dedupeFindingCards();
   }
 
   function enhanceFindingMarks() {
@@ -1296,4 +1374,105 @@
   enhanceObserver.observe(rootEl, { childList: true, subtree: true });
 
   scheduleEnhancements();
+
+  function mountReturnToRxButton() {
+    if (document.getElementById('mg-scr-close-btn')) return;
+
+    async function directCloseScrTabs() {
+      const tabs = await new Promise((resolve) => {
+        chrome.tabs.query({ currentWindow: true }, (result) => resolve(result || []));
+      });
+      const rxTab = tabs.find((t) => /rx\.everydaymeds\.co\.uk\/order\//i.test(t.url || ''));
+      const scrTabIds = tabs
+        .filter((t) => t.id && (
+          /keywords-tool\.html/i.test(t.url || '')
+          || /portal\.spineservices\.nhs\.uk\/nationalcarerecordsservice/i.test(t.url || '')
+        ))
+        .map((t) => t.id)
+        .filter((id) => id !== rxTab?.id);
+      if (rxTab?.id) {
+        await new Promise((resolve) => {
+          chrome.tabs.update(rxTab.id, { active: true }, () => resolve());
+        });
+      }
+      if (scrTabIds.length) {
+        await new Promise((resolve) => {
+          chrome.tabs.remove(scrTabIds, () => resolve());
+        });
+      }
+      return { success: !!(rxTab?.id || scrTabIds.length), closedCount: scrTabIds.length };
+    }
+
+    if (!document.getElementById('mg-scr-close-btn-style')) {
+      const style = document.createElement('style');
+      style.id = 'mg-scr-close-btn-style';
+      style.textContent = `
+        #mg-scr-close-btn {
+          position: fixed;
+          top: 14px;
+          right: 14px;
+          z-index: 2147483647;
+          width: 44px;
+          height: 44px;
+          border: none;
+          border-radius: 50%;
+          background: #dc2626;
+          color: #fff;
+          font-size: 28px;
+          line-height: 1;
+          font-weight: 400;
+          cursor: pointer;
+          box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+        #mg-scr-close-btn:hover:not(:disabled) {
+          background: #b91c1c;
+          transform: scale(1.06);
+          box-shadow: 0 6px 18px rgba(220, 38, 38, 0.5);
+        }
+        #mg-scr-close-btn:active:not(:disabled) { transform: scale(0.96); }
+        #mg-scr-close-btn:disabled { opacity: 0.65; cursor: wait; }
+        #mg-scr-close-btn:focus-visible {
+          outline: 3px solid #fca5a5;
+          outline-offset: 2px;
+        }
+      `;
+      document.documentElement.appendChild(style);
+    }
+
+    const btn = document.createElement('button');
+    btn.id = 'mg-scr-close-btn';
+    btn.type = 'button';
+    btn.title = 'Close SCR tabs and return to prescription';
+    btn.setAttribute('aria-label', 'Close SCR tabs and return to prescription');
+    btn.textContent = '×';
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      chrome.runtime.sendMessage({ action: 'closeScrAndReturn' }, (resp) => {
+        if (chrome.runtime.lastError || !resp?.success) {
+          directCloseScrTabs()
+            .then((fallback) => {
+              if (!fallback.success) btn.disabled = false;
+            })
+            .catch(() => { btn.disabled = false; });
+        }
+      });
+    });
+    document.body.appendChild(btn);
+  }
+
+  function ensureReturnToRxButton() {
+    if (document.body) mountReturnToRxButton();
+  }
+
+  ensureReturnToRxButton();
+  new MutationObserver(() => {
+    if (!document.getElementById('mg-scr-close-btn') && document.body) {
+      mountReturnToRxButton();
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();

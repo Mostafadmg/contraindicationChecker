@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ED-NITRATE",
+    "name": "Nitrates",
+    "category": "medication",
+    "keywords": [
+      "glyceryl trinitrate", "GTN", "isosorbide mononitrate", "isosorbide dinitrate",
+      "nitrate", "Imdur", "Isoket", "Minitran", "Nitrolingual", "Suscard"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-RIOCIGUAT",
+    "name": "Riociguat",
+    "category": "medication",
+    "keywords": ["riociguat", "Adempas"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-PDE5",
+    "name": "PDE5 inhibitors",
+    "category": "medication",
+    "keywords": [
+      "sildenafil", "Viagra", "tadalafil", "Cialis", "vardenafil", "Levitra",
+      "avanafil", "Spedra", "tadalafil daily"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-CV",
+    "name": "Cardiovascular",
+    "category": "condition",
+    "keywords": [
+      "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
+      "unstable angina", "recent stroke", "cerebrovascular accident",
+      "severe heart failure", "NYHA class IV", "hypotension",
+      "ischaemic heart disease", "angina at rest"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-NAION",
+    "name": "NAION / eye",
+    "category": "condition",
+    "keywords": [
+      "non arteritic ischaemic optic neuropathy", "NAION",
+      "retinitis pigmentosa", "hereditary retinal dystrophy"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-LIVER",
+    "name": "Severe liver disease",
+    "category": "condition",
+    "keywords": [
+      "severe hepatic impairment", "cirrhosis", "end stage liver",
+      "hepatic failure", "Child-Pugh C"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-ALPHA",
+    "name": "Alpha-blockers",
+    "category": "medication",
+    "keywords": [
+      "doxazosin", "tamsulosin", "alfuzosin", "terazosin", "prazosin",
+      "Cardura", "Flomax", "Xatral"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-OTHER",
+    "name": "Other",
+    "category": "condition",
+    "keywords": [
+      "priapism", "penile deformity", "Peyronie",
+      "sickle cell", "multiple myeloma", "leukaemia",
+      "pulmonary hypertension"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  }
+]

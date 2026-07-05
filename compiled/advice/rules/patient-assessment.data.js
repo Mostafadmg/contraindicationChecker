@@ -17,6 +17,21 @@ window.EDM_ADVICE_RULES.patientAssessment = [
     emailAction: 'EMAIL PATIENT',
     exclusionNote:
       'Medullary thyroid cancer and MEN2 are absolute contraindications',
+    excludeTags: [
+      'intraepithelial neoplasia',
+      'cervical intraepithelial',
+      'cin grade',
+      'cin 1',
+      'cin 2',
+      'cin 3',
+      'vulval intraepithelial',
+      'vin grade',
+      'anal intraepithelial',
+      'ain grade',
+      'bartholin',
+      'dysplasia',
+      'metaplasia',
+    ],
     specialConsiderations: [
       {
         matchTags: ['breast'],

@@ -5,16 +5,134 @@
 const NHS_URL =
   'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
 const KEYWORDS_TOOL_PATH = 'keywords-tool.html';
+const SCR_RETURN_KEY = 'scrReturnSession';
+const RX_ORDER_RE = /rx\.everydaymeds\.co\.uk\/order\//i;
 
-/** @type {Map<number, { userData: object, originalTabId?: number, created: number }>} */
+if (chrome.sidePanel?.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+}
+
+/** @type {Map<number, { userData: object, originalTabId?: number, returnUrl?: string, created: number }>} */
 const nhsTabData = new Map();
 /** @type {number|''} */
 let nhsTabId = '';
+let keywordsToolTabId = '';
 /** Patient data for the tab being opened (avoids NHS load race). */
 let pendingOpen = null;
 
 /** @type {{ tabId?: number, resolve?: () => void }} */
 const tabLoadingTrap = {};
+
+function tabGet(tabId) {
+  return new Promise((resolve) => {
+    chrome.tabs.get(tabId, (tab) => {
+      if (chrome.runtime.lastError) resolve(null);
+      else resolve(tab);
+    });
+  });
+}
+
+function tabsQuery(query) {
+  return new Promise((resolve) => {
+    chrome.tabs.query(query, (tabs) => resolve(tabs || []));
+  });
+}
+
+function tabUpdate(tabId, props) {
+  return new Promise((resolve) => {
+    chrome.tabs.update(tabId, props, (tab) => {
+      void chrome.runtime.lastError;
+      resolve(tab || null);
+    });
+  });
+}
+
+function tabsRemove(tabIds) {
+  return new Promise((resolve) => {
+    if (!tabIds.length) { resolve(); return; }
+    chrome.tabs.remove(tabIds, () => {
+      void chrome.runtime.lastError;
+      resolve();
+    });
+  });
+}
+
+function windowUpdate(windowId, props) {
+  return new Promise((resolve) => {
+    chrome.windows.update(windowId, props, () => {
+      void chrome.runtime.lastError;
+      resolve();
+    });
+  });
+}
+
+function orderPathname(url) {
+  try { return new URL(url).pathname; } catch { return null; }
+}
+
+async function getScrReturnSession() {
+  const r = await chrome.storage.session.get(SCR_RETURN_KEY);
+  return r[SCR_RETURN_KEY] || null;
+}
+
+async function setScrReturnSession(session) {
+  if (session) await chrome.storage.session.set({ [SCR_RETURN_KEY]: session });
+  else await chrome.storage.session.remove(SCR_RETURN_KEY);
+}
+
+async function saveScrReturnSession(partial) {
+  const prev = (await getScrReturnSession()) || {};
+  await setScrReturnSession({ ...prev, ...partial });
+}
+
+function isScrWorkflowTab(url) {
+  if (!url) return false;
+  return /portal\.spineservices\.nhs\.uk\/nationalcarerecordsservice/i.test(url)
+    || /keywords-tool\.html/i.test(url);
+}
+
+async function findExistingRxTab(originalTabId, returnUrl, windowId) {
+  if (originalTabId) {
+    const tab = await tabGet(originalTabId);
+    if (tab?.id && tab.url && RX_ORDER_RE.test(tab.url)) return tab.id;
+  }
+  const wantPath = returnUrl ? orderPathname(returnUrl) : null;
+  if (windowId != null) {
+    const tabs = await tabsQuery({ windowId });
+    if (wantPath) {
+      for (const tab of tabs) {
+        if (tab.id && tab.url && RX_ORDER_RE.test(tab.url) && orderPathname(tab.url) === wantPath) {
+          return tab.id;
+        }
+      }
+    }
+    for (const tab of tabs) {
+      if (tab.id && tab.url && RX_ORDER_RE.test(tab.url)) return tab.id;
+    }
+  }
+  try {
+    const matches = await tabsQuery({ url: 'https://rx.everydaymeds.co.uk/order/*' });
+    if (wantPath) {
+      const exact = matches.find((t) => t.id && orderPathname(t.url) === wantPath);
+      if (exact?.id) return exact.id;
+    }
+    return matches[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function collectScrTabsToClose(windowId, trackedIds, senderTabId, rxTabId) {
+  const toClose = new Set(Array.isArray(trackedIds) ? trackedIds : []);
+  if (senderTabId) toClose.add(senderTabId);
+  const tabs = windowId != null ? await tabsQuery({ windowId }) : await tabsQuery({});
+  for (const tab of tabs) {
+    if (!tab.id || tab.id === rxTabId) continue;
+    if (isScrWorkflowTab(tab.url)) toClose.add(tab.id);
+  }
+  if (rxTabId) toClose.delete(rxTabId);
+  return [...toClose];
+}
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'ping_automate_scr') {
@@ -35,6 +153,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       handleScrContentRetrieved(request, sender, sendResponse);
       return true;
 
+    case 'rescanScrContent':
+      handleRescanScrContent(sendResponse);
+      return true;
+
+    case 'closeScrAndReturn':
+      handleCloseScrAndReturn(sender, sendResponse);
+      return true;
+
     case 'noSearchResults':
     case 'multiplePatientsFound':
     case 'noSCRForPatient':
@@ -50,11 +176,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 function handleOpenNHSPage(request, sender, sendResponse) {
   const nhsUrl = request.url || NHS_URL;
+  const originalTabId = sender.tab?.id;
+  const returnUrl = sender.tab?.url || '';
+  const windowId = sender.tab?.windowId;
 
   pendingOpen = {
     userData: request.userData,
-    originalTabId: sender.tab?.id,
+    originalTabId,
+    returnUrl,
   };
+
+  saveScrReturnSession({
+    originalTabId,
+    returnUrl,
+    windowId,
+    openedTabIds: [],
+  });
 
   if (nhsTabId) {
     chrome.tabs.remove(nhsTabId, () => {
@@ -71,15 +208,26 @@ function handleOpenNHSPage(request, sender, sendResponse) {
     if (tab.id != null) {
       nhsTabData.set(tab.id, {
         userData: request.userData,
-        originalTabId: sender.tab?.id,
+        originalTabId,
+        returnUrl,
         created: Date.now(),
       });
       nhsTabId = tab.id;
       pendingOpen = null;
+      saveScrReturnSession({ nhsTabId: tab.id });
+      trackOpenedTab(tab.id);
     }
 
     sendResponse({ success: true, tabId: tab.id });
   });
+}
+
+async function trackOpenedTab(tabId) {
+  if (!tabId) return;
+  const session = (await getScrReturnSession()) || {};
+  const openedTabIds = Array.isArray(session.openedTabIds) ? [...session.openedTabIds] : [];
+  if (!openedTabIds.includes(tabId)) openedTabIds.push(tabId);
+  await saveScrReturnSession({ openedTabIds });
 }
 
 function handleShouldRunAutomation(_request, sender, sendResponse) {
@@ -123,6 +271,9 @@ async function openKeywordToolPage(userData, content) {
   if (tab.id == null) {
     throw new Error('Failed to create keyword tool tab');
   }
+  keywordsToolTabId = tab.id;
+  await saveScrReturnSession({ keywordsToolTabId: tab.id });
+  await trackOpenedTab(tab.id);
 
   await waitForTabLoadingToComplete(tab.id);
 
@@ -153,6 +304,84 @@ async function openKeywordToolPage(userData, content) {
   throw lastError ?? new Error('Keyword tool did not respond');
 }
 
+async function handleRescanScrContent(sendResponse) {
+  const tabId = keywordsToolTabId || (await getScrReturnSession())?.keywordsToolTabId;
+  if (!tabId) {
+    sendResponse({ success: false, error: 'Keyword tool tab not open' });
+    return;
+  }
+  try {
+    await new Promise((resolve, reject) => {
+      chrome.tabs.sendMessage(tabId, { action: 'rescanSCR' }, (response) => {
+        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+        else resolve(response);
+      });
+    });
+    sendResponse({ success: true });
+  } catch (err) {
+    sendResponse({ success: false, error: String(err) });
+  }
+}
+
+async function handleCloseScrAndReturn(sender, sendResponse) {
+  try {
+    const stored = (await getScrReturnSession()) || {};
+    let originalTabId = stored.originalTabId ?? null;
+    let returnUrl = stored.returnUrl || '';
+    let windowId = stored.windowId ?? sender.tab?.windowId ?? null;
+
+    for (const data of nhsTabData.values()) {
+      if (data.originalTabId != null) originalTabId = data.originalTabId;
+      if (data.returnUrl) returnUrl = data.returnUrl;
+    }
+    if (originalTabId == null && pendingOpen?.originalTabId != null) {
+      originalTabId = pendingOpen.originalTabId;
+      returnUrl = pendingOpen.returnUrl || returnUrl;
+    }
+
+    const tracked = [
+      ...(Array.isArray(stored.openedTabIds) ? stored.openedTabIds : []),
+      nhsTabId,
+      keywordsToolTabId,
+      stored.nhsTabId,
+      stored.keywordsToolTabId,
+    ].filter(Boolean);
+
+    const rxTabId = await findExistingRxTab(originalTabId, returnUrl, windowId);
+
+    if (rxTabId) {
+      await tabUpdate(rxTabId, { active: true });
+      const rxTab = await tabGet(rxTabId);
+      if (rxTab?.windowId != null) {
+        windowId = rxTab.windowId;
+        await windowUpdate(rxTab.windowId, { focused: true });
+      }
+    }
+
+    const idsToRemove = await collectScrTabsToClose(
+      windowId,
+      tracked,
+      sender.tab?.id,
+      rxTabId
+    );
+    await tabsRemove(idsToRemove);
+
+    nhsTabId = '';
+    keywordsToolTabId = '';
+    nhsTabData.clear();
+    pendingOpen = null;
+    await setScrReturnSession(null);
+
+    sendResponse({
+      success: true,
+      activatedTabId: rxTabId || null,
+      closedCount: idsToRemove.length,
+    });
+  } catch (err) {
+    sendResponse({ success: false, error: String(err) });
+  }
+}
+
 function waitForTabLoadingToComplete(tabId) {
   tabLoadingTrap.tabId = tabId;
   return new Promise((resolve) => {
@@ -160,11 +389,19 @@ function waitForTabLoadingToComplete(tabId) {
   });
 }
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (tabId === tabLoadingTrap.tabId && changeInfo.status === 'complete') {
     tabLoadingTrap.resolve?.();
     tabLoadingTrap.tabId = undefined;
     tabLoadingTrap.resolve = undefined;
+  }
+  const url = changeInfo.url || tab?.url || '';
+  if (url && isScrWorkflowTab(url)) {
+    trackOpenedTab(tabId);
+    if (nhsTabData.has(tabId) || tabId === nhsTabId || /\/app\/patient/i.test(url)) {
+      nhsTabId = tabId;
+      saveScrReturnSession({ nhsTabId: tabId });
+    }
   }
 });
 
@@ -172,5 +409,18 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   nhsTabData.delete(tabId);
   if (tabId === nhsTabId) {
     nhsTabId = '';
+  }
+  if (tabId === keywordsToolTabId) {
+    keywordsToolTabId = '';
+  }
+});
+
+chrome.runtime.onInstalled.addListener(async () => {
+  if (chrome.sidePanel?.setPanelBehavior) {
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  }
+  const stored = await chrome.storage.local.get('edmSelectedCondition');
+  if (!stored.edmSelectedCondition) {
+    chrome.storage.local.set({ edmSelectedCondition: 'weight-loss' });
   }
 });

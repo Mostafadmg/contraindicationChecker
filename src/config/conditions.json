@@ -1,0 +1,24 @@
+[
+  {
+    "id": "weight-loss",
+    "label": "Weight Loss",
+    "description": "Mounjaro, Wegovy, GLP-1 and related weight-loss contraindications",
+    "icon": "⚖️",
+    "rulesFile": "src/config/medexpress.rules.json",
+    "default": true
+  },
+  {
+    "id": "period-delay",
+    "label": "Period Delay",
+    "description": "Norethisterone / Utovlan period delay contraindications",
+    "icon": "📅",
+    "rulesFile": "src/config/period-delay.rules.json"
+  },
+  {
+    "id": "erectile-dysfunction",
+    "label": "Erectile Dysfunction",
+    "description": "PDE5 inhibitor and ED treatment contraindications",
+    "icon": "💊",
+    "rulesFile": "src/config/erectile-dysfunction.rules.json"
+  }
+]
