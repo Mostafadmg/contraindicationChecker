@@ -13,7 +13,7 @@
   }
 
   async function loadConditions() {
-    const res = await fetch(assetUrl('src/config/conditions.json'));
+    const res = await fetch(assetUrl('src/conditions/registry.json'));
     return res.json();
   }
 

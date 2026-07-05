@@ -2,7 +2,7 @@
  * Results page — reads scanResult from session storage and renders MedExpress-style summary.
  */
 
-import medexpressRules from '../config/medexpress.rules.json' with { type: 'json' };
+import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
 import { buildScanResultFromScrHtml } from '../background/buildScanResult.js';
 
 /** @type {object|null} */
@@ -110,7 +110,7 @@ function renderMedexpressRules(scan) {
   }
 
   const findingsByRule = groupFindingsByRule(medexpress.findings);
-  container.innerHTML = medexpressRules
+  container.innerHTML = weightLossRules
     .map((rule) => renderRuleCard(rule, findingsByRule[rule.id] || []))
     .join('');
 

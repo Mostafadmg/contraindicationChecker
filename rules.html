@@ -156,7 +156,8 @@
   </div>
   <p><strong>Files to customise rules:</strong></p>
   <ul>
-    <li><span class="file">src/config/medexpress.rules.json</span> — add/remove keywords, rules, categories</li>
+    <li><span class="file">src/conditions/&lt;condition&gt;/rules.json</span> — add/remove keywords per prescription condition</li>
+    <li><span class="file">src/conditions/registry.json</span> — register new conditions</li>
     <li><span class="file">src/engine/medexpressKeywordEngine.js</span> — matching algorithm (rarely need to change)</li>
   </ul>
 </div>
@@ -299,7 +300,7 @@
 <h2>How to customise (quick guide)</h2>
 <table>
   <tr><th>Goal</th><th>Edit</th></tr>
-  <tr><td>Add/remove a keyword</td><td><code>src/config/medexpress.rules.json</code></td></tr>
+  <tr><td>Add/remove a keyword</td><td><code>src/conditions/weight-loss/rules.json</code> (or other condition folder)</td></tr>
   <tr><td>Add a new rule R007</td><td>New object in same JSON with <code>id</code>, <code>name</code>, <code>keywords</code>, <code>fail_if_found: true</code></td></tr>
   <tr><td>Change order page selectors</td><td><code>main-page.js</code></td></tr>
   <tr><td>Change NHS org check</td><td><code>config.js</code> → AUTH_TEXT / AUTH_ORG_CODE</td></tr>
@@ -318,7 +319,7 @@
 }</code></pre>
 
 <p style="margin-top:40px;color:var(--muted);font-size:0.85rem">
-  EveryDayMeds SCR Pre-Screen · Source: <code>src/config/medexpress.rules.json</code> + engine source files
+  EveryDayMeds SCR Pre-Screen · Source: <code>src/conditions/</code> + engine source files
 </p>
 
 </div>

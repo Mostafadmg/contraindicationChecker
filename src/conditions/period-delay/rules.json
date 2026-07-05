@@ -1,0 +1,129 @@
+[
+  {
+    "id": "PD-PREG",
+    "name": "Pregnancy",
+    "category": "condition",
+    "keywords": [
+      "pregn", "gestation", "gravid", "conception", "trimester",
+      "antenatal", "expecting", "maternity", "obstetric"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-BF",
+    "name": "Breastfeeding",
+    "category": "condition",
+    "keywords": [
+      "breastfeeding", "lactation", "nursing", "breast feed", "breast-feed",
+      "breast feeding", "lactating"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-VTE",
+    "name": "Thrombosis / VTE",
+    "category": "condition",
+    "keywords": [
+      "venous thromboembolism", "VTE", "deep vein thrombosis", "DVT",
+      "pulmonary embolism", "PE", "thrombosis", "thromboembolism",
+      "Factor V Leiden", "prothrombin mutation", "antiphospholipid",
+      "thrombophilia", "hepatic vein thrombosis", "portal vein thrombosis",
+      "hyperhomocysteinaemia", "hyperhomocysteinemia"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-CV",
+    "name": "Cardiovascular disease",
+    "category": "condition",
+    "keywords": [
+      "ischaemic heart disease", "IHD", "myocardial infarction", "heart attack",
+      "angina", "coronary artery disease", "coronary heart disease",
+      "cerebrovascular disease", "stroke", "cerebrovascular accident",
+      "transient ischaemic attack", "TIA", "peripheral arterial disease",
+      "atherosclerosis", "arterial thrombosis"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-LIVER",
+    "name": "Liver disease",
+    "category": "condition",
+    "keywords": [
+      "liver disease", "cirrhosis", "jaundice", "cholestasis", "hepatitis",
+      "hepatic failure", "end stage liver", "portal hypertension",
+      "hepatic adenoma", "liver tumour", "liver tumor", "hepatocellular carcinoma",
+      "Dubin-Johnson", "Rotor syndrome", "disturbance of liver function",
+      "jaundice with previous", "pruritus with previous"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-BLEED",
+    "name": "Undiagnosed vaginal bleeding",
+    "category": "condition",
+    "keywords": [
+      "vaginal bleeding", "postmenopausal bleeding", "intermenstrual bleeding",
+      "abnormal uterine bleeding", "dysfunctional uterine bleeding",
+      "irregular bleeding", "menorrhagia undiagnosed", "unexplained bleeding"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-CANCER",
+    "name": "Hormone-sensitive cancer",
+    "category": "condition",
+    "keywords": [
+      "breast cancer", "breast carcinoma", "endometrial cancer", "ovarian cancer",
+      "hormone receptor positive", "oestrogen receptor", "estrogen receptor",
+      "malignant neoplasm", "carcinoma of breast", "endometrial hyperplasia",
+      "womb cancer", "uterine cancer", "cervical cancer"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MIGRAINE",
+    "name": "Migraine with aura",
+    "category": "condition",
+    "keywords": [
+      "migraine with aura", "migraine aura", "focal migraine",
+      "hemiplegic migraine", "migraine with focal"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-MED",
+    "name": "Period delay medication",
+    "category": "medication",
+    "keywords": [
+      "norethisterone", "utovlan", "primolut", "period delay",
+      "medroxyprogesterone", "provera", "Primolut N", "Primolut Norethisterone"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "PD-OTHER",
+    "name": "Other",
+    "category": "condition",
+    "keywords": [
+      "systemic lupus", "SLE", "lupus erythematosus",
+      "porphyria", "sickle cell", "hereditary angioedema",
+      "Addison", "Cushing", "uncontrolled hypertension",
+      "severe hypertension", "diabetes with angiopathy",
+      "gestational pemphigoid", "herpes gestationis", "chorea",
+      "otosclerosis", "varicose veins with thrombophlebitis",
+      "hyperlipidaemia with vascular", "hyperlipidemia with vascular"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  }
+]

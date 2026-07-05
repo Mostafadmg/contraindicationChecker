@@ -369,7 +369,7 @@
     legacyHeader.replaceWith(header);
 
     if (typeof chrome?.storage?.local !== 'undefined') {
-      fetch(chrome.runtime.getURL('src/config/conditions.json'))
+      fetch(chrome.runtime.getURL('src/conditions/registry.json'))
         .then((r) => r.json())
         .then((conditions) => chrome.storage.local.get('edmSelectedCondition').then((stored) => {
           const active = conditions.find((c) => c.id === (stored.edmSelectedCondition || 'weight-loss'));

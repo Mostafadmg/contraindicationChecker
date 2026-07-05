@@ -11,18 +11,23 @@ const srcPath = path.resolve(
   __dirname,
   '../../medexpress SCR/compiled/keywords-tool.js'
 );
-const outPath = path.resolve(__dirname, '../src/config/medexpress.rules.json');
+const outPath = path.resolve(__dirname, '../src/conditions/weight-loss/rules.json');
 
 const src = fs.readFileSync(srcPath, 'utf8');
-const start = src.indexOf('const sn=[');
-const end = src.indexOf('];function je', start);
+const start = src.indexOf('const EDM_DEFAULT_RULES=[') >= 0
+  ? src.indexOf('const EDM_DEFAULT_RULES=[')
+  : src.indexOf('const sn=[');
+const endMarker = start >= 0 && src.includes('const EDM_DEFAULT_RULES=[')
+  ? '];function edmGetRules'
+  : '];function je';
+const end = src.indexOf(endMarker, start);
 
 if (start < 0 || end < 0) {
   console.error('Could not locate rules array in keywords-tool.js');
   process.exit(1);
 }
 
-let chunk = src.slice(start + 'const sn='.length, end + 1);
+let chunk = src.slice(start + (src.includes('const EDM_DEFAULT_RULES=[') ? 'const EDM_DEFAULT_RULES='.length : 'const sn='.length), end + 1);
 chunk = chunk.replace(/!0/g, 'true').replace(/!1/g, 'false');
 chunk = chunk.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
 

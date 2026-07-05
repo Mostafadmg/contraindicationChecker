@@ -4,7 +4,7 @@
 
   "name": "EveryDayMeds SCR Pre-Screen",
 
-  "version": "2.1.0",
+  "version": "2.2.0",
 
   "description": "Automates NHS SCR navigation and presents a clinical pre-screen summary for prescribers.",
 
@@ -20,7 +20,7 @@
 
   "background": {
 
-    "service_worker": "src/background.js",
+    "service_worker": "src/background/service-worker.js",
 
     "type": "module"
 
@@ -32,7 +32,11 @@
 
       "all_frames": true,
 
-      "js": ["config.js", "main-page.js", "automate-scr.js"],
+      "js": [
+        "src/content/scripts/config.js",
+        "src/content/scripts/main-page.js",
+        "src/content/scripts/automate-scr.js"
+      ],
 
       "matches": ["https://rx.everydaymeds.co.uk/*"],
 
@@ -44,7 +48,10 @@
 
       "all_frames": true,
 
-      "js": ["config.js", "automate-scr.js"],
+      "js": [
+        "src/content/scripts/config.js",
+        "src/content/scripts/automate-scr.js"
+      ],
 
       "matches": ["https://portal.spineservices.nhs.uk/nationalcarerecordsservice/*"]
 
@@ -56,7 +63,12 @@
 
     {
 
-      "resources": ["compiled/*", "compiled/advice/*", "src/ui/*", "src/config/medexpress.rules.json", "src/config/conditions.json", "src/config/period-delay.rules.json", "src/config/erectile-dysfunction.rules.json", "src/config/r005-keyword-groups.json"],
+      "resources": [
+        "compiled/*",
+        "compiled/advice/*",
+        "src/ui/**/*",
+        "src/conditions/**/*"
+      ],
 
       "matches": ["<all_urls>"]
 
@@ -72,9 +84,8 @@
 
   "side_panel": {
 
-    "default_path": "src/ui/sidepanel.html"
+    "default_path": "src/ui/sidepanel/index.html"
 
   }
 
 }
-

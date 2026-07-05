@@ -5,9 +5,8 @@
   const ICON_TAGS =
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>';
 
-  const KEYWORD_GROUP_FILES = {
-    R005: 'src/config/r005-keyword-groups.json',
-  };
+  const REGISTRY_PATH = 'src/conditions/registry.json';
+  const STORAGE_KEY = 'edmSelectedCondition';
 
   let rulesCache = null;
   let activeOverlay = null;
@@ -27,31 +26,58 @@
     return path;
   }
 
-  async function loadKeywordGroups(ruleId) {
-    const file = KEYWORD_GROUP_FILES[ruleId];
-    if (!file) return null;
-    const res = await fetch(assetUrl(file));
+  async function getActiveConditionEntry() {
+    const registryRes = await fetch(assetUrl(REGISTRY_PATH));
+    const registry = await registryRes.json();
+    let activeId = document.documentElement.dataset.edmCondition;
+    if (!activeId && chrome?.storage?.local) {
+      const stored = await chrome.storage.local.get(STORAGE_KEY);
+      activeId = stored[STORAGE_KEY];
+    }
+    return registry.find((c) => c.id === activeId)
+      || registry.find((c) => c.default)
+      || registry[0];
+  }
+
+  function groupedRuleId(ruleId) {
+    return ruleId === 'R005' || /-OTHER$/i.test(ruleId);
+  }
+
+  async function loadKeywordGroupsForCondition(entry) {
+    if (!entry?.keywordGroupsFile) return null;
+    const res = await fetch(assetUrl(entry.keywordGroupsFile));
     if (!res.ok) return null;
     return res.json();
   }
 
   async function loadRules() {
     if (rulesCache) return rulesCache;
-    const res = await fetch(assetUrl('src/config/medexpress.rules.json'));
+    const entry = await getActiveConditionEntry();
+    if (!entry) throw new Error('No active condition configured');
+    const res = await fetch(assetUrl(entry.rulesFile));
     if (!res.ok) throw new Error('Could not load keyword rules');
     const data = await res.json();
     const rules = data
       .filter((r) => r.fail_if_found !== false)
-      .sort((a, b) => parseInt(a.id.replace(/\D/g, ''), 10) - parseInt(b.id.replace(/\D/g, ''), 10));
+      .sort((a, b) => {
+        const aNum = parseInt(String(a.id).replace(/\D/g, ''), 10) || 0;
+        const bNum = parseInt(String(b.id).replace(/\D/g, ''), 10) || 0;
+        return aNum - bNum || String(a.id).localeCompare(String(b.id));
+      });
 
-    await Promise.all(rules.map(async (rule) => {
-      const groups = await loadKeywordGroups(rule.id);
-      if (groups?.length) rule.keywordGroups = groups;
-    }));
+    const groups = await loadKeywordGroupsForCondition(entry);
+    if (groups?.length) {
+      const groupedRule = rules.find((rule) => groupedRuleId(rule.id));
+      if (groupedRule) groupedRule.keywordGroups = groups;
+    }
 
     rulesCache = rules;
     return rulesCache;
   }
+
+  document.addEventListener('edm-condition-applied', () => {
+    rulesCache = null;
+  });
 
   function countRuleKeywords(rule) {
     if (rule.keywordGroups?.length) {

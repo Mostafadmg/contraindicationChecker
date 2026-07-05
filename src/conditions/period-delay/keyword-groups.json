@@ -1,0 +1,57 @@
+[
+  {
+    "id": "hormone-cancer",
+    "label": "Hormone-sensitive cancer",
+    "keywords": [
+      "breast cancer", "breast carcinoma", "endometrial cancer", "ovarian cancer",
+      "hormone receptor positive", "oestrogen receptor", "estrogen receptor",
+      "endometrial hyperplasia", "womb cancer", "uterine cancer", "cervical cancer"
+    ]
+  },
+  {
+    "id": "thrombosis",
+    "label": "Thrombosis / VTE",
+    "keywords": [
+      "venous thromboembolism", "VTE", "deep vein thrombosis", "DVT",
+      "pulmonary embolism", "PE", "thrombosis", "thromboembolism",
+      "Factor V Leiden", "prothrombin mutation", "antiphospholipid",
+      "thrombophilia", "hyperhomocysteinaemia"
+    ]
+  },
+  {
+    "id": "cardiovascular",
+    "label": "Cardiovascular",
+    "keywords": [
+      "ischaemic heart disease", "IHD", "myocardial infarction", "heart attack",
+      "angina", "coronary artery disease", "stroke", "cerebrovascular accident",
+      "transient ischaemic attack", "TIA", "peripheral arterial disease"
+    ]
+  },
+  {
+    "id": "liver",
+    "label": "Liver disease",
+    "keywords": [
+      "liver disease", "cirrhosis", "jaundice", "cholestasis", "hepatitis",
+      "hepatic failure", "end stage liver", "hepatic adenoma", "liver tumour",
+      "Dubin-Johnson", "Rotor syndrome"
+    ]
+  },
+  {
+    "id": "bleeding",
+    "label": "Undiagnosed bleeding",
+    "keywords": [
+      "vaginal bleeding", "postmenopausal bleeding", "intermenstrual bleeding",
+      "abnormal uterine bleeding", "dysfunctional uterine bleeding",
+      "irregular bleeding", "unexplained bleeding"
+    ]
+  },
+  {
+    "id": "other",
+    "label": "Other exclusions",
+    "keywords": [
+      "systemic lupus", "SLE", "porphyria", "sickle cell", "hereditary angioedema",
+      "Addison", "Cushing", "uncontrolled hypertension", "gestational pemphigoid",
+      "chorea", "otosclerosis", "migraine with aura", "hemiplegic migraine"
+    ]
+  }
+]

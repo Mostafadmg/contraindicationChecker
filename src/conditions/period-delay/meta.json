@@ -1,0 +1,21 @@
+{
+  "conditionId": "period-delay",
+  "label": "Period Delay",
+  "products": ["Norethisterone", "Utovlan", "Primolut N"],
+  "ruleGuide": [
+    { "id": "PD-PREG", "name": "Pregnancy", "category": "condition", "summary": "Absolute — pregnancy or suspected pregnancy." },
+    { "id": "PD-BF", "name": "Breastfeeding", "category": "condition", "summary": "Absolute — breastfeeding or lactation." },
+    { "id": "PD-VTE", "name": "Thrombosis / VTE", "category": "condition", "summary": "History of VTE, thrombophilia, or related clotting disorders." },
+    { "id": "PD-CV", "name": "Cardiovascular disease", "category": "condition", "summary": "Established arterial or cerebrovascular disease." },
+    { "id": "PD-LIVER", "name": "Liver disease", "category": "condition", "summary": "Liver tumours, severe hepatic impairment, or jaundice history." },
+    { "id": "PD-BLEED", "name": "Undiagnosed vaginal bleeding", "category": "condition", "summary": "Unexplained abnormal uterine or vaginal bleeding." },
+    { "id": "PD-CANCER", "name": "Hormone-sensitive cancer", "category": "condition", "summary": "Breast, endometrial, ovarian, or other hormone-sensitive malignancy." },
+    { "id": "PD-MIGRAINE", "name": "Migraine with aura", "category": "condition", "summary": "Migraine with focal neurological aura." },
+    { "id": "PD-MED", "name": "Period delay medication", "category": "medication", "summary": "Existing norethisterone or period-delay prescriptions." },
+    { "id": "PD-OTHER", "name": "Other", "category": "condition", "summary": "SLE, porphyria, sickle cell, severe hypertension, and other SOP exclusions." }
+  ],
+  "editing": {
+    "rules": "src/conditions/period-delay/rules.json",
+    "keywordGroups": "src/conditions/period-delay/keyword-groups.json"
+  }
+}

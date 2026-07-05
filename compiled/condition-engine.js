@@ -5,6 +5,8 @@
   const STORAGE_KEY = 'edmSelectedCondition';
   const DEFAULT_CONDITION = 'weight-loss';
 
+  const REGISTRY_PATH = 'src/conditions/registry.json';
+
   let conditions = [];
   let activeCondition = DEFAULT_CONDITION;
 
@@ -16,7 +18,7 @@
   }
 
   async function loadConditions() {
-    const res = await fetch(assetUrl('src/config/conditions.json'));
+    const res = await fetch(assetUrl(REGISTRY_PATH));
     conditions = await res.json();
     return conditions;
   }

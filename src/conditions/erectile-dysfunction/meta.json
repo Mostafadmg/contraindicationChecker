@@ -1,0 +1,20 @@
+{
+  "conditionId": "erectile-dysfunction",
+  "label": "Erectile Dysfunction",
+  "products": ["Sildenafil", "Tadalafil", "Vardenafil", "Avanafil", "Viagra", "Cialis", "Levitra", "Spedra"],
+  "ruleGuide": [
+    { "id": "ED-NITRATE", "name": "Nitrates", "category": "medication", "summary": "Absolute — nitrates or nicorandil (fatal hypotension risk)." },
+    { "id": "ED-RIOCIGUAT", "name": "Riociguat / GCS", "category": "medication", "summary": "Guanylate cyclase stimulators — absolute interaction." },
+    { "id": "ED-PDE5", "name": "PDE5 inhibitors", "category": "medication", "summary": "Concurrent PDE5 inhibitor use." },
+    { "id": "ED-ALPHA", "name": "Alpha-blockers", "category": "medication", "summary": "Alpha-blocker co-prescription (hypotension risk)." },
+    { "id": "ED-CYP3A4", "name": "Strong CYP3A4 inhibitors", "category": "medication", "summary": "Potent CYP3A4 inhibitors with sildenafil/vardenafil." },
+    { "id": "ED-CV", "name": "Cardiovascular", "category": "condition", "summary": "Recent MI/stroke, unstable angina, severe heart failure, hypotension." },
+    { "id": "ED-NAION", "name": "NAION / eye", "category": "condition", "summary": "NAION history or hereditary retinal degeneration." },
+    { "id": "ED-LIVER", "name": "Severe liver disease", "category": "condition", "summary": "Severe hepatic impairment." },
+    { "id": "ED-OTHER", "name": "Other", "category": "condition", "summary": "Priapism risk, Peyronie's, sickle cell, myeloma, pulmonary hypertension." }
+  ],
+  "editing": {
+    "rules": "src/conditions/erectile-dysfunction/rules.json",
+    "keywordGroups": "src/conditions/erectile-dysfunction/keyword-groups.json"
+  }
+}

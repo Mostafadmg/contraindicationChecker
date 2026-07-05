@@ -1,0 +1,46 @@
+[
+  {
+    "id": "nitrates",
+    "label": "Nitrates / vasodilators",
+    "keywords": [
+      "glyceryl trinitrate", "GTN", "isosorbide mononitrate", "isosorbide dinitrate",
+      "nitrate", "Imdur", "Isoket", "Minitran", "Nitrolingual", "Suscard", "nicorandil"
+    ]
+  },
+  {
+    "id": "pde5",
+    "label": "PDE5 inhibitors",
+    "keywords": [
+      "sildenafil", "Viagra", "tadalafil", "Cialis", "vardenafil", "Levitra",
+      "avanafil", "Spedra", "tadalafil daily", "Revatio"
+    ]
+  },
+  {
+    "id": "cardiovascular",
+    "label": "Cardiovascular",
+    "keywords": [
+      "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
+      "unstable angina", "recent stroke", "severe heart failure",
+      "NYHA class IV", "hypotension", "uncontrolled hypertension",
+      "life-threatening arrhythmia", "aortic stenosis"
+    ]
+  },
+  {
+    "id": "eye",
+    "label": "Eye / NAION",
+    "keywords": [
+      "non arteritic ischaemic optic neuropathy", "NAION",
+      "retinitis pigmentosa", "hereditary retinal dystrophy",
+      "retinal degeneration", "loss of vision"
+    ]
+  },
+  {
+    "id": "other",
+    "label": "Other exclusions",
+    "keywords": [
+      "priapism", "Peyronie", "sickle cell", "multiple myeloma",
+      "leukaemia", "pulmonary hypertension", "severe hepatic impairment",
+      "Child-Pugh C", "riociguat", "Adempas"
+    ]
+  }
+]

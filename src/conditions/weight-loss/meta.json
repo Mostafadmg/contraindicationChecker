@@ -1,0 +1,48 @@
+{
+  "conditionId": "weight-loss",
+  "label": "Weight Loss",
+  "products": ["Mounjaro", "Wegovy", "Ozempic", "Orlistat", "Mysimba"],
+  "ruleGuide": [
+    {
+      "id": "R003",
+      "name": "Insulin",
+      "category": "medication",
+      "summary": "Absolute rejection — insulin or insulin-treated diabetes."
+    },
+    {
+      "id": "R006",
+      "name": "Medication",
+      "category": "medication",
+      "summary": "Diabetic meds, GLP-1 overlap, NTI drugs, anticoagulants, orlistat, Mysimba, and related interacting medicines."
+    },
+    {
+      "id": "R002",
+      "name": "Eating disorders",
+      "category": "condition",
+      "summary": "Anorexia, bulimia, binge eating, ARFID."
+    },
+    {
+      "id": "R001",
+      "name": "Pancreatitis",
+      "category": "condition",
+      "summary": "Pancreatitis, gallstones, cholecystectomy, hepatitis, liver transplant."
+    },
+    {
+      "id": "R004",
+      "name": "Retinopathy",
+      "category": "condition",
+      "summary": "Diabetic or macular retinopathy findings."
+    },
+    {
+      "id": "R005",
+      "name": "Other",
+      "category": "condition",
+      "summary": "CKD, cancer, bariatric surgery, cardiovascular, mental health, VTE, pregnancy, and other absolute exclusions. See keyword-groups.json for sub-categories."
+    }
+  ],
+  "editing": {
+    "rules": "src/conditions/weight-loss/rules.json",
+    "keywordGroups": "src/conditions/weight-loss/keyword-groups.json",
+    "notes": "Each rule is an object with id, name, category, keywords[], fail_if_found, weight. Add keywords to the matching rule array — same structure as Mounjaro SOP categories."
+  }
+}

@@ -2,7 +2,7 @@
  * MedExpress-style full-document keyword scan with * wildcard support.
  */
 
-import medexpressRules from '../config/medexpress.rules.json' with { type: 'json' };
+import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
 
 /**
  * Flatten SCR HTML to normalised searchable text (matches MedExpress preprocessing).
@@ -77,10 +77,10 @@ function buildSnippet(text, index, matchLen) {
 /**
  * Scan flattened SCR text against MedExpress rules.
  * @param {string} text — output of flattenScrHtml
- * @param {object[]} [rules] — defaults to medexpress.rules.json
+ * @param {object[]} [rules] — defaults to weight-loss rules.json
  * @returns {{ overallPass: boolean, findings: object[] }}
  */
-export function scanMedexpressKeywords(text, rules = medexpressRules) {
+export function scanMedexpressKeywords(text, rules = weightLossRules) {
   const findings = [];
 
   for (const rule of rules) {
