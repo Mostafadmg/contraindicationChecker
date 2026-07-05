@@ -1,112 +1,290 @@
 [
   {
-    "id": "ED-NITRATE",
-    "name": "Nitrates",
-    "category": "medication",
+    "id": "ED-ALLERGY",
+    "name": "PDE5 inhibitor allergy",
+    "category": "condition",
     "keywords": [
-      "glyceryl trinitrate", "GTN", "isosorbide mononitrate", "isosorbide dinitrate",
-      "nitrate", "Imdur", "Isoket", "Minitran", "Nitrolingual", "Suscard",
-      "nicorandil", "Ikorel", "Corlanor", "mononitrate", "dinitrate"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "ED-RIOCIGUAT",
-    "name": "Riociguat / guanylate cyclase stimulators",
-    "category": "medication",
-    "keywords": [
-      "riociguat", "Adempas", "guanylate cyclase stimulator",
-      "vericiguat", "Verquvo"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "ED-PDE5",
-    "name": "PDE5 inhibitors",
-    "category": "medication",
-    "keywords": [
-      "sildenafil", "Viagra", "tadalafil", "Cialis", "vardenafil", "Levitra",
-      "avanafil", "Spedra", "tadalafil daily", "Revatio", "Sildenafil",
-      "Tadalafil", "Vardenafil", "Avanafil"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "ED-ALPHA",
-    "name": "Alpha-blockers",
-    "category": "medication",
-    "keywords": [
-      "doxazosin", "tamsulosin", "alfuzosin", "terazosin", "prazosin",
-      "Cardura", "Flomax", "Xatral", "Cosyrel", "Bendroflumethiazide and doxazosin"
-    ],
-    "fail_if_found": true,
-    "weight": 1
-  },
-  {
-    "id": "ED-CYP3A4",
-    "name": "Strong CYP3A4 inhibitors",
-    "category": "medication",
-    "keywords": [
-      "ketoconazole", "itraconazole", "ritonavir", "indinavir", "saquinavir",
-      "nelfinavir", "atazanavir", "clarithromycin", "telithromycin",
-      "nefazodone", "cobicistat"
+      "sildenafil allergy", "sildenafil hypersensitivity", "tadalafil allergy",
+      "tadalafil hypersensitivity", "vardenafil allergy", "vardenafil hypersensitivity",
+      "avanafil allergy", "avanafil hypersensitivity", "PDE5 allergy",
+      "PDE5 inhibitor allergy", "Viagra allergy", "Cialis allergy", "Levitra allergy",
+      "Spedra allergy", "erectile dysfunction medicine allergy"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "ED-CV",
-    "name": "Cardiovascular",
+    "name": "Cardiac & cardiovascular conditions",
     "category": "condition",
     "keywords": [
-      "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
-      "unstable angina", "recent stroke", "cerebrovascular accident",
-      "severe heart failure", "NYHA class IV", "NYHA IV", "hypotension",
-      "ischaemic heart disease", "angina at rest", "life-threatening arrhythmia",
-      "uncontrolled hypertension", "severe cardiac failure",
-      "left ventricular outflow obstruction", "aortic stenosis"
+      "angina", "chest pain", "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
+      "heart failure", "cardiac failure", "NYHA", "arrhythmia", "irregular heartbeat",
+      "atrial fibrillation", "AFib", "ventricular tachycardia", "ventricular fibrillation",
+      "coronary artery disease", "ischaemic heart disease", "IHD", "coronary heart disease",
+      "coronary stent", "PCI", "percutaneous coronary intervention", "CABG",
+      "coronary artery bypass", "heart bypass", "heart procedure",
+      "stroke", "cerebrovascular accident", "CVA", "transient ischaemic attack", "TIA",
+      "left ventricular outflow obstruction", "LVOTO", "hypertrophic cardiomyopathy",
+      "HOCM", "obstructive cardiomyopathy", "aortic stenosis", "valvular heart disease",
+      "mitral stenosis", "mitral regurgitation", "aortic regurgitation",
+      "hypertension", "high blood pressure", "uncontrolled hypertension",
+      "hypotension", "low blood pressure", "long QT syndrome", "long QT",
+      "congenital long QT", "hypokalaemia", "hypokalemia", "low potassium",
+      "cardiomyopathy", "ischaemic cardiomyopathy", "dilated cardiomyopathy"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
-    "id": "ED-NAION",
-    "name": "NAION / eye",
+    "id": "ED-EYE",
+    "name": "NAION & hereditary retinal disorders",
     "category": "condition",
     "keywords": [
-      "non arteritic ischaemic optic neuropathy", "NAION",
-      "non-arteritic anterior ischaemic optic neuropathy",
-      "retinitis pigmentosa", "hereditary retinal dystrophy",
-      "retinal degeneration", "anterior ischaemic optic neuropathy"
+      "non arteritic ischaemic optic neuropathy", "non-arteritic anterior ischaemic optic neuropathy",
+      "NAION", "anterior ischaemic optic neuropathy", "sudden vision loss eye",
+      "retinitis pigmentosa", "hereditary retinal degeneration", "hereditary retinal dystrophy",
+      "hereditary retinal disorder", "retinal degeneration", "inherited retinal dystrophy"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "ED-LIVER",
-    "name": "Severe liver disease",
+    "name": "Hepatic impairment",
     "category": "condition",
     "keywords": [
-      "severe hepatic impairment", "cirrhosis", "end stage liver",
-      "hepatic failure", "Child-Pugh C", "severe liver disease",
-      "decompensated liver"
+      "liver disease", "hepatic impairment", "liver impairment", "cirrhosis",
+      "hepatitis", "active hepatitis", "jaundice", "hepatic failure", "liver failure",
+      "Child-Pugh", "decompensated liver", "moderate liver disease", "severe liver disease",
+      "end stage liver", "chronic liver disease"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-RENAL",
+    "name": "Renal impairment",
+    "category": "condition",
+    "keywords": [
+      "kidney disease", "renal disease", "renal impairment", "kidney impairment",
+      "chronic kidney disease", "CKD", "renal failure", "kidney failure",
+      "end stage renal", "ESRD", "dialysis", "haemodialysis", "hemodialysis",
+      "peritoneal dialysis", "nephropathy", "moderate kidney disease", "severe kidney disease"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-PRIAPISM",
+    "name": "Priapism, blood disorders & ulcers",
+    "category": "condition",
+    "keywords": [
+      "priapism", "prolonged erection", "erection lasting more than 4 hours",
+      "erection lasting longer than four hours", "sickle cell", "sickle-cell",
+      "sickle cell disease", "leukaemia", "leukemia", "multiple myeloma", "myeloma",
+      "haemophilia", "hemophilia", "bleeding disorder", "clotting disorder",
+      "peptic ulcer", "gastric ulcer", "duodenal ulcer", "stomach ulcer",
+      "active ulcer", "gastroduodenal ulcer"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-PENILE",
+    "name": "Penile deformity",
+    "category": "condition",
+    "keywords": [
+      "Peyronie", "Peyronie's disease", "Peyronies disease", "penile angulation",
+      "penile curvature", "penile deformity", "cavernosal fibrosis",
+      "structural abnormality penis", "penile fibrosis", "penile plaque"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-GALACTOSE",
+    "name": "Galactose intolerance",
+    "category": "condition",
+    "keywords": [
+      "galactose intolerance", "Lapp lactase deficiency", "lactase deficiency",
+      "glucose-galactose malabsorption", "galactosaemia", "galactosemia"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-DIABETES",
+    "name": "Diabetes",
+    "category": "condition",
+    "keywords": [
+      "type 1 diabetes", "type 2 diabetes", "diabetes mellitus", "diabetic",
+      "insulin dependent diabetes", "T1DM", "T2DM", "HbA1c diabetes"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MH",
+    "name": "Mental health conditions",
+    "category": "condition",
+    "keywords": [
+      "depression", "major depressive", "depressive disorder", "anxiety disorder",
+      "generalised anxiety", "generalized anxiety", "panic disorder",
+      "bipolar disorder", "schizophrenia", "psychosis", "mental health disorder",
+      "unstable depression", "unstable anxiety", "suicid"
     ],
     "fail_if_found": true,
     "weight": 1
   },
   {
     "id": "ED-OTHER",
-    "name": "Other",
+    "name": "Other exclusions",
     "category": "condition",
     "keywords": [
-      "priapism", "penile deformity", "Peyronie", "Peyronie's",
-      "sickle cell", "multiple myeloma", "leukaemia", "leukemia",
-      "pulmonary hypertension", "idiopathic pulmonary arterial hypertension",
-      "retinal disorder", "loss of vision", "sudden decrease in vision",
-      "degenerative retinal", "hereditary degenerative retinal"
+      "recreational drug", "substance misuse", "drug abuse", "cocaine",
+      "cannabis dependence", "heroin", "amphetamine misuse",
+      "alcohol dependence", "alcohol abuse", "heavy alcohol", "alcohol misuse",
+      "amyl nitrite", "butyl nitrite", "poppers", "nitrite poppers"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-NITRATE",
+    "name": "Nitrates & nitric oxide donors",
+    "category": "medication",
+    "keywords": [
+      "glyceryl trinitrate", "GTN", "isosorbide mononitrate", "isosorbide dinitrate",
+      "nitrate", "Imdur", "Isoket", "Minitran", "Nitrolingual", "Suscard",
+      "nicorandil", "Ikorel", "riociguat", "Adempas", "vericiguat", "Verquvo",
+      "nitric oxide donor", "amyl nitrite", "butyl nitrite", "poppers",
+      "recreational nitrite", "Corlanor"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-PDE5",
+    "name": "PDE5 inhibitors & other ED treatments",
+    "category": "medication",
+    "keywords": [
+      "sildenafil", "Sildenafil", "Viagra", "tadalafil", "Tadalafil", "Cialis",
+      "vardenafil", "Vardenafil", "Levitra", "avanafil", "Avanafil", "Spedra",
+      "tadalafil daily", "Revatio", "erectile dysfunction treatment",
+      "alprostadil", "Alprostadil", "Caverject", "Viridal", "MUSE",
+      "intraurethral alprostadil", "intracavernosal", "penile injection ED",
+      "testosterone replacement", "testosterone therapy", "Andropatch", "Testogel",
+      "Nebido", "Sustanon", "hypogonadism treatment"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-CYP3A4-STRONG",
+    "name": "Strong CYP3A4 inhibitors",
+    "category": "medication",
+    "keywords": [
+      "ritonavir", "Ritonavir", "Norvir", "indinavir", "Indinavir",
+      "atazanavir", "Atazanavir", "Reyataz", "fosamprenavir", "Fosamprenavir",
+      "nelfinavir", "Nelfinavir", "saquinavir", "Saquinavir", "Invirase",
+      "ketoconazole", "Ketoconazole", "itraconazole", "Itraconazole", "Sporanox",
+      "clarithromycin", "Clarithromycin", "telithromycin", "Telithromycin",
+      "nefazodone", "Nefazodone", "cobicistat", "Cobicistat"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-CYP3A4-MOD",
+    "name": "Moderate CYP3A4 inhibitors",
+    "category": "medication",
+    "keywords": [
+      "erythromycin", "Erythromycin", "fluconazole", "Fluconazole", "Diflucan",
+      "cimetidine", "Cimetidine", "Tagamet"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-ALPHA",
+    "name": "Alpha-blockers",
+    "category": "medication",
+    "keywords": [
+      "tamsulosin", "Tamsulosin", "Flomax", "doxazosin", "Doxazosin", "Cardura",
+      "alfuzosin", "Alfuzosin", "Xatral", "prazosin", "Prazosin", "terazosin",
+      "Terazosin", "silodosin", "Silodosin", "Rapaflo", "indoramin", "Indoramin",
+      "alpha blocker", "alpha-blocker"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-BP",
+    "name": "Blood pressure medicines",
+    "category": "medication",
+    "keywords": [
+      "ramipril", "Ramipril", "lisinopril", "Lisinopril", "enalapril", "Enalapril",
+      "perindopril", "Perindopril", "captopril", "Captopril", "losartan", "Losartan",
+      "candesartan", "Candesartan", "valsartan", "Valsartan", "irbesartan", "Irbesartan",
+      "olmesartan", "Olmesartan", "amlodipine", "Amlodipine", "nifedipine", "Nifedipine",
+      "felodipine", "Felodipine", "lercanidipine", "bisoprolol", "Bisoprolol",
+      "atenolol", "Atenolol", "propranolol", "Propranolol", "metoprolol", "Metoprolol",
+      "nebivolol", "Nebivolol", "carvedilol", "Carvedilol", "indapamide", "Indapamide",
+      "bendroflumethiazide", "furosemide", "Furosemide", "spironolactone", "Spironolactone",
+      "ACE inhibitor", "ARB", "beta blocker", "beta-blocker", "calcium channel blocker",
+      "antihypertensive", "treatment for high blood pressure"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-INDUCER",
+    "name": "Enzyme-inducing medicines",
+    "category": "medication",
+    "keywords": [
+      "phenytoin", "Phenytoin", "Epanutin", "Dilantin", "carbamazepine", "Carbamazepine",
+      "Tegretol", "phenobarbital", "Phenobarbital", "phenobarbitone", "primidone",
+      "rifampicin", "Rifampicin", "rifampin", "bosentan", "Bosentan", "Tracleer",
+      "etravirine", "Etravirine", "Intelence", "St John's Wort", "St Johns Wort",
+      "Hypericum perforatum", "enzyme inducer"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-ANTICOAG",
+    "name": "Anticoagulants & antiplatelets",
+    "category": "medication",
+    "keywords": [
+      "warfarin", "Warfarin", "apixaban", "Apixaban", "Eliquis",
+      "rivaroxaban", "Rivaroxaban", "Xarelto", "edoxaban", "Edoxaban", "Lixiana",
+      "dabigatran", "Dabigatran", "Pradaxa", "enoxaparin", "Enoxaparin", "Clexane",
+      "heparin", "Heparin", "aspirin", "Aspirin", "clopidogrel", "Clopidogrel", "Plavix",
+      "ticagrelor", "Ticagrelor", "prasugrel", "Prasugrel", "anticoagulant",
+      "antiplatelet", "DOAC"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-ANTIARR",
+    "name": "Antiarrhythmics & QT-prolonging medicines",
+    "category": "medication",
+    "keywords": [
+      "quinidine", "Quinidine", "procainamide", "Procainamide", "amiodarone", "Amiodarone",
+      "Cordarone", "sotalol", "Sotalol", "Sotacor", "flecainide", "Flecainide",
+      "Tambocor", "dronedarone", "Dronedarone", "antiarrhythmic"
+    ],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "ED-MED-THEOPHYLLINE",
+    "name": "Theophylline",
+    "category": "medication",
+    "keywords": [
+      "theophylline", "Theophylline", "Uniphyllin", "Nuelin", "aminophylline", "Aminophylline"
     ],
     "fail_if_found": true,
     "weight": 1

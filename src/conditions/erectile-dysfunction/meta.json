@@ -1,20 +1,34 @@
 {
   "conditionId": "erectile-dysfunction",
   "label": "Erectile Dysfunction",
+  "protocol": "EDM-ED-01 v2.0 — PDE5 Inhibitors for Erectile Dysfunction",
   "products": ["Sildenafil", "Tadalafil", "Vardenafil", "Avanafil", "Viagra", "Cialis", "Levitra", "Spedra"],
   "ruleGuide": [
-    { "id": "ED-NITRATE", "name": "Nitrates", "category": "medication", "summary": "Absolute — nitrates or nicorandil (fatal hypotension risk)." },
-    { "id": "ED-RIOCIGUAT", "name": "Riociguat / GCS", "category": "medication", "summary": "Guanylate cyclase stimulators — absolute interaction." },
-    { "id": "ED-PDE5", "name": "PDE5 inhibitors", "category": "medication", "summary": "Concurrent PDE5 inhibitor use." },
-    { "id": "ED-ALPHA", "name": "Alpha-blockers", "category": "medication", "summary": "Alpha-blocker co-prescription (hypotension risk)." },
-    { "id": "ED-CYP3A4", "name": "Strong CYP3A4 inhibitors", "category": "medication", "summary": "Potent CYP3A4 inhibitors with sildenafil/vardenafil." },
-    { "id": "ED-CV", "name": "Cardiovascular", "category": "condition", "summary": "Recent MI/stroke, unstable angina, severe heart failure, hypotension." },
-    { "id": "ED-NAION", "name": "NAION / eye", "category": "condition", "summary": "NAION history or hereditary retinal degeneration." },
-    { "id": "ED-LIVER", "name": "Severe liver disease", "category": "condition", "summary": "Severe hepatic impairment." },
-    { "id": "ED-OTHER", "name": "Other", "category": "condition", "summary": "Priapism risk, Peyronie's, sickle cell, myeloma, pulmonary hypertension." }
+    { "id": "ED-ALLERGY", "name": "PDE5 allergy", "category": "condition", "summary": "SmPC absolute — hypersensitivity to sildenafil, tadalafil, vardenafil or avanafil." },
+    { "id": "ED-CV", "name": "Cardiac & cardiovascular", "category": "condition", "summary": "Service exclusion — any angina, MI, HF, arrhythmia, stent/bypass, stroke/TIA, LVOTO, HCM, valvular disease, uncontrolled BP, long QT or hypokalaemia." },
+    { "id": "ED-EYE", "name": "NAION & retinal disorders", "category": "condition", "summary": "SmPC absolute — prior NAION or hereditary retinal degeneration (e.g. retinitis pigmentosa)." },
+    { "id": "ED-LIVER", "name": "Hepatic impairment", "category": "condition", "summary": "Service exclusion — any degree of liver impairment (mild, moderate or severe)." },
+    { "id": "ED-RENAL", "name": "Renal impairment", "category": "condition", "summary": "Service exclusion — any degree of kidney impairment or dialysis." },
+    { "id": "ED-PRIAPISM", "name": "Priapism & blood disorders", "category": "condition", "summary": "Priapism history; sickle cell, leukaemia, myeloma; haemophilia; peptic/gastric ulcer." },
+    { "id": "ED-PENILE", "name": "Penile deformity", "category": "condition", "summary": "Service exclusion — Peyronie's, angulation, cavernosal fibrosis." },
+    { "id": "ED-GALACTOSE", "name": "Galactose intolerance", "category": "condition", "summary": "Excipient exclusion — galactose intolerance, Lapp lactase or glucose-galactose malabsorption." },
+    { "id": "ED-DIABETES", "name": "Diabetes", "category": "condition", "summary": "Service exclusion — any type 1 or type 2 diabetes (refer to GP per protocol)." },
+    { "id": "ED-MH", "name": "Mental health", "category": "condition", "summary": "Service exclusion — depression, anxiety or other mental health conditions." },
+    { "id": "ED-OTHER", "name": "Other exclusions", "category": "condition", "summary": "Recreational drugs, heavy alcohol use, poppers/nitrites." },
+    { "id": "ED-MED-NITRATE", "name": "Nitrates & NO donors", "category": "medication", "summary": "SmPC absolute — GTN, isosorbide, nicorandil, riociguat, poppers." },
+    { "id": "ED-MED-PDE5", "name": "PDE5 & other ED treatments", "category": "medication", "summary": "Concurrent PDE5 use; alprostadil, testosterone — outside or duplicate therapy." },
+    { "id": "ED-MED-CYP3A4-STRONG", "name": "Strong CYP3A4 inhibitors", "category": "medication", "summary": "SmPC absolute — protease inhibitors, ketoconazole, itraconazole, clarithromycin, nefazodone." },
+    { "id": "ED-MED-CYP3A4-MOD", "name": "Moderate CYP3A4 inhibitors", "category": "medication", "summary": "Service exclusion — erythromycin, fluconazole, cimetidine." },
+    { "id": "ED-MED-ALPHA", "name": "Alpha-blockers", "category": "medication", "summary": "Service exclusion — tamsulosin, doxazosin, silodosin, indoramin, etc." },
+    { "id": "ED-MED-BP", "name": "Blood pressure medicines", "category": "medication", "summary": "Service exclusion — ACE inhibitors, ARBs, CCBs, beta-blockers, diuretics." },
+    { "id": "ED-MED-INDUCER", "name": "Enzyme inducers", "category": "medication", "summary": "Service exclusion — phenytoin, carbamazepine, rifampicin, St John's Wort, bosentan, etravirine." },
+    { "id": "ED-MED-ANTICOAG", "name": "Anticoagulants & antiplatelets", "category": "medication", "summary": "Service exclusion — warfarin, DOACs, aspirin, clopidogrel." },
+    { "id": "ED-MED-ANTIARR", "name": "Antiarrhythmics", "category": "medication", "summary": "Service exclusion — quinidine, procainamide, amiodarone, sotalol." },
+    { "id": "ED-MED-THEOPHYLLINE", "name": "Theophylline", "category": "medication", "summary": "Service exclusion — theophylline / aminophylline." }
   ],
   "editing": {
     "rules": "src/conditions/erectile-dysfunction/rules.json",
-    "keywordGroups": "src/conditions/erectile-dysfunction/keyword-groups.json"
+    "keywordGroups": "src/conditions/erectile-dysfunction/keyword-groups.json",
+    "source": "EveryDayMeds Erectile Dysfunction Protocol EDM-ED-01 v2.0"
   }
 }

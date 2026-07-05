@@ -1,46 +1,90 @@
 [
   {
-    "id": "nitrates",
-    "label": "Nitrates / vasodilators",
-    "keywords": [
-      "glyceryl trinitrate", "GTN", "isosorbide mononitrate", "isosorbide dinitrate",
-      "nitrate", "Imdur", "Isoket", "Minitran", "Nitrolingual", "Suscard", "nicorandil"
-    ]
-  },
-  {
-    "id": "pde5",
-    "label": "PDE5 inhibitors",
-    "keywords": [
-      "sildenafil", "Viagra", "tadalafil", "Cialis", "vardenafil", "Levitra",
-      "avanafil", "Spedra", "tadalafil daily", "Revatio"
-    ]
-  },
-  {
     "id": "cardiovascular",
-    "label": "Cardiovascular",
+    "label": "Cardiac & cardiovascular",
     "keywords": [
-      "myocardial infarction", "heart attack", "STEMI", "NSTEMI",
-      "unstable angina", "recent stroke", "severe heart failure",
-      "NYHA class IV", "hypotension", "uncontrolled hypertension",
-      "life-threatening arrhythmia", "aortic stenosis"
+      "angina", "heart attack", "heart failure", "arrhythmia", "stroke", "TIA",
+      "aortic stenosis", "hypertrophic cardiomyopathy", "hypertension", "long QT"
     ]
   },
   {
     "id": "eye",
-    "label": "Eye / NAION",
+    "label": "NAION & retinal disorders",
     "keywords": [
-      "non arteritic ischaemic optic neuropathy", "NAION",
-      "retinitis pigmentosa", "hereditary retinal dystrophy",
-      "retinal degeneration", "loss of vision"
+      "NAION", "non arteritic ischaemic optic neuropathy", "retinitis pigmentosa",
+      "hereditary retinal degeneration"
     ]
   },
   {
-    "id": "other",
-    "label": "Other exclusions",
+    "id": "liver-renal",
+    "label": "Liver & kidney impairment",
     "keywords": [
-      "priapism", "Peyronie", "sickle cell", "multiple myeloma",
-      "leukaemia", "pulmonary hypertension", "severe hepatic impairment",
-      "Child-Pugh C", "riociguat", "Adempas"
+      "liver disease", "cirrhosis", "hepatitis", "kidney disease", "renal impairment",
+      "dialysis", "CKD"
+    ]
+  },
+  {
+    "id": "priapism-blood",
+    "label": "Priapism & blood disorders",
+    "keywords": [
+      "priapism", "sickle cell", "leukaemia", "multiple myeloma", "haemophilia",
+      "peptic ulcer", "gastric ulcer"
+    ]
+  },
+  {
+    "id": "penile-diabetes-mh",
+    "label": "Penile deformity, diabetes & mental health",
+    "keywords": [
+      "Peyronie", "penile deformity", "diabetes", "depression", "anxiety",
+      "galactose intolerance"
+    ]
+  },
+  {
+    "id": "nitrates",
+    "label": "Nitrates & poppers",
+    "keywords": [
+      "glyceryl trinitrate", "isosorbide mononitrate", "nicorandil", "riociguat",
+      "poppers", "amyl nitrite"
+    ]
+  },
+  {
+    "id": "pde5-ed-treatments",
+    "label": "PDE5 & other ED treatments",
+    "keywords": [
+      "sildenafil", "Viagra", "tadalafil", "Cialis", "vardenafil", "Levitra",
+      "avanafil", "Spedra", "alprostadil", "Caverject", "testosterone"
+    ]
+  },
+  {
+    "id": "cyp3a4",
+    "label": "CYP3A4 inhibitors",
+    "keywords": [
+      "ritonavir", "ketoconazole", "itraconazole", "clarithromycin", "erythromycin",
+      "fluconazole", "cimetidine"
+    ]
+  },
+  {
+    "id": "alpha-bp",
+    "label": "Alpha-blockers & BP medicines",
+    "keywords": [
+      "tamsulosin", "doxazosin", "silodosin", "ramipril", "amlodipine", "bisoprolol",
+      "losartan", "indapamide"
+    ]
+  },
+  {
+    "id": "anticoag-antiarr",
+    "label": "Anticoagulants & antiarrhythmics",
+    "keywords": [
+      "warfarin", "apixaban", "rivaroxaban", "aspirin", "clopidogrel",
+      "amiodarone", "sotalol", "quinidine"
+    ]
+  },
+  {
+    "id": "inducers-other",
+    "label": "Enzyme inducers & theophylline",
+    "keywords": [
+      "phenytoin", "carbamazepine", "rifampicin", "St John's Wort", "theophylline",
+      "bosentan", "etravirine"
     ]
   }
 ]
