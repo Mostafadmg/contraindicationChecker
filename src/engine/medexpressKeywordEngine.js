@@ -26,6 +26,10 @@ export function keywordToRegex(keyword) {
   return new RegExp(escaped, 'gi');
 }
 
+function isShortAbbreviation(keyword) {
+  return keyword.length <= 4 && !/\s/.test(keyword);
+}
+
 /**
  * @param {string} text — flattened SCR text
  * @param {string} keyword
@@ -45,6 +49,21 @@ function findKeywordMatches(text, keyword) {
 
   const lowerText = text.toLowerCase();
   const lowerKeyword = keyword.toLowerCase();
+
+  if (isShortAbbreviation(keyword)) {
+    const escaped = lowerKeyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(?:^|[^a-z0-9])(${escaped})(?=[^a-z0-9]|$)`, 'gi');
+    let match;
+    while ((match = re.exec(lowerText)) !== null) {
+      const index = lowerText.indexOf(match[1], match.index);
+      hits.push({
+        index,
+        actualMatch: text.substring(index, index + keyword.length),
+      });
+    }
+    return hits;
+  }
+
   let from = 0;
   while (from < lowerText.length) {
     const index = lowerText.indexOf(lowerKeyword, from);

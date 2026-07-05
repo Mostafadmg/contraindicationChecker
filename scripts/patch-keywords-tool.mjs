@@ -16,10 +16,29 @@ if (src.includes('function edmGetRules()')) {
     src = src.replace('const EDM_DEFAULT_RULES=n=[', 'const EDM_DEFAULT_RULES=[');
     fs.writeFileSync(bundlePath, src, 'utf8');
     console.log('Fixed malformed EDM_DEFAULT_RULES declaration');
-  } else {
-    console.log('keywords-tool.js already patched — skipping');
   }
+  applyWordBoundaryPatch(bundlePath);
   process.exit(0);
+}
+
+function applyWordBoundaryPatch(filePath) {
+  let code = fs.readFileSync(filePath, 'utf8');
+  const marker = 'const useBd=L.length<=4&&!/\\s/.test(L)';
+  if (code.includes(marker)) {
+    console.log('Word-boundary patch already applied — skipping');
+    return;
+  }
+  const oldLoop =
+    '}else{let re=0;for(;re<he.length;){const W=he.indexOf(B,re);if(W===-1)break;V++;const Ye=Math.max(0,W-50),se=Math.min(Se.length,W+L.length+50);let Ze=Se.substring(Ye,se).trim();Ye>0&&(Ze="..."+Ze),se<Se.length&&(Ze=Ze+"...");const jt=Se.substring(W,W+L.length);ve.push({item:A.name,present:!0,rationale:`Found "${L}" in clinical record (occurrence ${V})`,snippet:Ze,matchIndex:W,actualMatch:jt}),re=W+1}}}';
+  const newLoop =
+    '}else{const useBd=L.length<=4&&!/\\s/.test(L);if(useBd){const esc=B.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&"),bd=new RegExp("(?:^|[^a-z0-9])("+esc+")(?=[^a-z0-9]|$)","gi");let bdM;for(;(bdM=bd.exec(he))!==null;){V++;const W=he.indexOf(bdM[1],bdM.index);const Ye=Math.max(0,W-50),se=Math.min(Se.length,W+L.length+50);let Ze=Se.substring(Ye,se).trim();Ye>0&&(Ze="..."+Ze),se<Se.length&&(Ze=Ze+"...");const jt=Se.substring(W,W+L.length);ve.push({item:A.name,present:!0,rationale:`Found "${L}" in clinical record (occurrence ${V})`,snippet:Ze,matchIndex:W,actualMatch:jt})}}else{let re=0;for(;re<he.length;){const W=he.indexOf(B,re);if(W===-1)break;V++;const Ye=Math.max(0,W-50),se=Math.min(Se.length,W+L.length+50);let Ze=Se.substring(Ye,se).trim();Ye>0&&(Ze="..."+Ze),se<Se.length&&(Ze=Ze+"...");const jt=Se.substring(W,W+L.length);ve.push({item:A.name,present:!0,rationale:`Found "${L}" in clinical record (occurrence ${V})`,snippet:Ze,matchIndex:W,actualMatch:jt}),re=W+1}}}}';
+  if (!code.includes(oldLoop)) {
+    console.log('Word-boundary patch: scan loop not found (may already be patched)');
+    return;
+  }
+  code = code.replace(oldLoop, newLoop);
+  fs.writeFileSync(filePath, code, 'utf8');
+  console.log('Applied word-boundary patch for short abbreviations (PE, VTE, TIA, etc.)');
 }
 
 const markers = ['const sn=n=[', 'const sn=['];
@@ -70,3 +89,4 @@ patched = patched.replace(renderHandler, renderReplacement);
 
 fs.writeFileSync(bundlePath, patched, 'utf8');
 console.log('Patched', bundlePath);
+applyWordBoundaryPatch(bundlePath);
