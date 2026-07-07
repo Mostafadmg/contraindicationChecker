@@ -57,7 +57,7 @@ window.EDM_ADVICE_RULES.patientAssessment = [
       'Oncology team discharge status',
       'For breast cancer: Whether on hormone therapy only (e.g., tamoxifen, Zoladex)',
     ],
-    medexpressRuleIds: ['R005'],
+    referenceFolderRuleIds: ['R005'],
     searchTags: [
       'cancer',
       'carcinoma',
@@ -113,7 +113,7 @@ window.EDM_ADVICE_RULES.patientAssessment = [
     prescribeIf: [
       'Historical alcohol issues (> 12 months ago) and currently stable',
     ],
-    medexpressRuleIds: ['R005'],
+    referenceFolderRuleIds: ['R005'],
     searchTags: [
       'alcohol dependence',
       'alcohol abuse',

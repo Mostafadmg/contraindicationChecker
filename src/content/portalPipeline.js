@@ -1,5 +1,5 @@
 /**
- * MedExpress-style linear NHS portal pipeline — runs all applicable steps in one burst.
+ * ReferenceFolder-style linear NHS portal pipeline — runs all applicable steps in one burst.
  */
 
 import { URLS, isFindPatientFormVisible } from '../config/selectors.config.js';
@@ -20,7 +20,7 @@ export function isNhsPortalUrl(href = location.href) {
 
 /**
  * Run every automation step that applies on the current page without waiting for
- * the next debounce cycle (matches MedExpress sequential flow).
+ * the next debounce cycle (matches ReferenceFolder sequential flow).
  */
 export async function runPortalPipeline() {
   if (pipelineRunning) return;

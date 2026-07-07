@@ -17,7 +17,7 @@ window.EDM_ADVICE_RULES.medicationsAbsolute = {
   actionLabel: 'REJECT IF FOUND ON SCR',
   rationale:
     'These medications are absolute contraindications for GLP-1 treatment — reject if present on the SCR (repeat, acute, or prescribed elsewhere).',
-  medexpressRuleIds: ['R003', 'R006'],
+  referenceFolderRuleIds: ['R003', 'R006'],
   matchKeywords: ['orlistat', 'xenical', 'alli'],
   groups: [
     {

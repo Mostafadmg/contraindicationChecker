@@ -1,13 +1,13 @@
 /**
- * Clinical rules — MedExpress keyword rules (R001–R006) for SCR pre-screen.
+ * Clinical rules — ReferenceFolder keyword rules (R001–R006) for SCR pre-screen.
  */
 
 import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
 
-/** @deprecated Use MEDEXPRESS_RULES — kept for backward compatibility with rulesEngine. */
+/** @deprecated Use REFERENCE_FOLDER_RULES — kept for backward compatibility with rulesEngine. */
 export const FLAG_RULES = [];
 
-export const MEDEXPRESS_RULES = weightLossRules;
+export const REFERENCE_FOLDER_RULES = weightLossRules;
 
 export const EXTRACTORS = [
   {

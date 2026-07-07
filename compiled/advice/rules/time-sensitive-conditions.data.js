@@ -22,7 +22,7 @@ window.EDM_ADVICE_RULES.timeSensitiveConditions = [
     rationale:
       'Increased risk of gallstones with GLP-1s. 12-month recovery period needed.',
     ifNeeded: 'If timing is unknown → email patient to confirm surgery date',
-    medexpressRuleIds: ['R001'],
+    referenceFolderRuleIds: ['R001'],
     searchTags: [
       'cholecystectomy',
       'gallbladder removal',

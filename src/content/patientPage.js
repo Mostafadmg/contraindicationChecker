@@ -1,5 +1,5 @@
 /**
- * NHS patient page — Clinical tab + consent (MedExpress: auto-click Yes).
+ * NHS patient page — Clinical tab + consent (ReferenceFolder: auto-click Yes).
  */
 
 import { PATIENT_PAGE, CONSENT } from '../config/selectors.config.js';

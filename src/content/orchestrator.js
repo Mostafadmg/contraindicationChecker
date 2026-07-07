@@ -1,5 +1,5 @@
 /**
- * Entry point — EDM order page wiring + MedExpress-style NHS portal pipeline.
+ * Entry point — EDM order page wiring + ReferenceFolder-style NHS portal pipeline.
  */
 
 import { URLS } from '../config/selectors.config.js';
@@ -44,7 +44,7 @@ function init() {
       });
     }
 
-    // Keep trying pipeline steps while a scan is in progress (MedExpress-style).
+    // Keep trying pipeline steps while a scan is in progress (ReferenceFolder-style).
     setInterval(async () => {
       const data = await chrome.storage.session.get(['flow', 'scanPending']);
       const flow = data.flow || {};

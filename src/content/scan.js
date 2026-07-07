@@ -1,11 +1,11 @@
 /**
- * Run SCR parse + MedExpress keyword scan, persist scanResult, and open results tab.
+ * Run SCR parse + ReferenceFolder keyword scan, persist scanResult, and open results tab.
  */
 
 import { getFlow, setFlow, getPendingPatient, setScanResult } from '../lib/storage.js';
 import { EXTRACTORS } from '../config/rules.config.js';
 import { evaluateRules } from '../engine/rulesEngine.js';
-import { scanMedexpressHtml } from '../engine/medexpressKeywordEngine.js';
+import { scanReferenceFolderHtml } from '../engine/referenceFolderKeywordEngine.js';
 import { extractBmiFromDocument } from '../engine/bmiExtractor.js';
 import { parseScr, isScrContentPresent } from './scrParser.js';
 import { toast } from '../lib/toast.js';
@@ -13,7 +13,7 @@ import { toast } from '../lib/toast.js';
 let scanInProgress = false;
 
 /**
- * Parse SCR, evaluate MedExpress rules, save results, and request results tab.
+ * Parse SCR, evaluate ReferenceFolder rules, save results, and request results tab.
  * Idempotent — runs once per active flow.
  */
 export async function handleScan() {
@@ -28,7 +28,7 @@ export async function handleScan() {
   try {
     const html = document.documentElement.innerHTML;
     const parsed = parseScr();
-    const medexpress = scanMedexpressHtml(html);
+    const referenceFolder = scanReferenceFolderHtml(html);
     const bmi = extractBmiFromDocument();
     const supplementary = evaluateRules(parsed, { FLAG_RULES: [], EXTRACTORS, COMPUTED: [] });
     const pendingPatient = await getPendingPatient();
@@ -45,9 +45,9 @@ export async function handleScan() {
         ...supplementary,
         banner: parsed.banner,
         medications: parsed.medications,
-        medexpress: {
-          overallPass: medexpress.overallPass,
-          findings: medexpress.findings,
+        referenceFolder: {
+          overallPass: referenceFolder.overallPass,
+          findings: referenceFolder.findings,
         },
         bmi,
       },

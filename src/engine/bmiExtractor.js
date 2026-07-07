@@ -1,5 +1,5 @@
 /**
- * BMI / weight / height extraction from SCR HTML (ported from MedExpress Me(html)).
+ * BMI / weight / height extraction from SCR HTML (ported from ReferenceFolder Me(html)).
  */
 
 import { parseScrDate } from '../lib/dates.js';

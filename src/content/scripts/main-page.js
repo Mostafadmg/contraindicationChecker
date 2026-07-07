@@ -1,4 +1,4 @@
-// EveryDayMeds order page — MedExpress main-page.js pattern for .scr-cta
+// EveryDayMeds order page — ReferenceFolder main-page.js pattern for .scr-cta
 (function () {
   console.log('EDM SCR — main-page.js');
 
@@ -14,7 +14,7 @@
 
   document.addEventListener('click', onScrClick, true);
 
-  // Same event MedExpress Rx app fires — kept for compatibility
+  // Same event ReferenceFolder Rx app fires — kept for compatibility
   window.addEventListener('loadSCR', (event) => {
     const userData = normaliseUserData(event.detail);
     if (userData) handleLoadSCRRequest(userData);

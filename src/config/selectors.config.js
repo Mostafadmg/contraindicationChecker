@@ -29,7 +29,7 @@ export const PORTAL = {
   /** Role confirm page — NHS may redirect here even when opening find_patient. */
   landingUrl:
     'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/landing',
-  /** Tab opened from Rx order — go straight to find patient (MedExpress). */
+  /** Tab opened from Rx order — go straight to find patient (ReferenceFolder). */
   entryUrl:
     'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
   findPatientUrl:

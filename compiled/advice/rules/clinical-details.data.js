@@ -20,7 +20,7 @@ window.EDM_ADVICE_RULES.clinicalDetails = [
     question: 'Have you had your gallbladder removed? If yes, when?',
     rejectIf: ['Patient confirms NO cholecystectomy (gallbladder still present)'],
     prescribeIf: ['Cholecystectomy confirmed by patient (even if not visible on SCR)'],
-    medexpressRuleIds: ['R001', 'R005'],
+    referenceFolderRuleIds: ['R001', 'R005'],
     searchTags: [
       'gallstone',
       'cholelithiasis',
@@ -49,7 +49,7 @@ window.EDM_ADVICE_RULES.clinicalDetails = [
     request: 'Last letter from cardiologist stating stage OR fitness for GLP-1',
     rejectIf: ['Patient confirms Stage IV heart failure (shortness of breath at rest)'],
     prescribeIf: ['Stage I, II, or III confirmed'],
-    medexpressRuleIds: ['R005'],
+    referenceFolderRuleIds: ['R005'],
     searchTags: [
       'heart failure',
       'cardiac failure',
@@ -72,7 +72,7 @@ window.EDM_ADVICE_RULES.clinicalDetails = [
     request: 'Most recent eGFR result',
     rejectIf: ['eGFR < 30 ml/min (Stage 4-5 / Severe CKD)'],
     prescribeIf: ['eGFR ≥ 30 ml/min (Stage 1-3)'],
-    medexpressRuleIds: ['R005'],
+    referenceFolderRuleIds: ['R005'],
     searchTags: [
       'chronic kidney',
       'ckd',

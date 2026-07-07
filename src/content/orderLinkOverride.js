@@ -1,5 +1,5 @@
 /**
- * Early `.scr-cta` click guard — MedExpress pattern: always open NHS tab on click.
+ * Early `.scr-cta` click guard — ReferenceFolder pattern: always open NHS tab on click.
  */
 (function () {
   const PORTAL_URL =
@@ -82,5 +82,5 @@
     if (++rewriteAttempts >= 20) clearInterval(rewritePoller);
   }, 250);
 
-  console.info('[edm-scr] Order click guard active (MedExpress: portal opens immediately)');
+  console.info('[edm-scr] Order click guard active (ReferenceFolder: portal opens immediately)');
 })();

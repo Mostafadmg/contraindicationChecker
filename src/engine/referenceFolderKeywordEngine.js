@@ -1,11 +1,11 @@
 /**
- * MedExpress-style full-document keyword scan with * wildcard support.
+ * ReferenceFolder-style full-document keyword scan with * wildcard support.
  */
 
 import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
 
 /**
- * Flatten SCR HTML to normalised searchable text (matches MedExpress preprocessing).
+ * Flatten SCR HTML to normalised searchable text (matches ReferenceFolder preprocessing).
  * @param {string} html
  * @returns {string}
  */
@@ -94,12 +94,12 @@ function buildSnippet(text, index, matchLen) {
 }
 
 /**
- * Scan flattened SCR text against MedExpress rules.
+ * Scan flattened SCR text against ReferenceFolder rules.
  * @param {string} text — output of flattenScrHtml
  * @param {object[]} [rules] — defaults to weight-loss rules.json
  * @returns {{ overallPass: boolean, findings: object[] }}
  */
-export function scanMedexpressKeywords(text, rules = weightLossRules) {
+export function scanReferenceFolderKeywords(text, rules = weightLossRules) {
   const findings = [];
 
   for (const rule of rules) {
@@ -136,10 +136,10 @@ export function scanMedexpressKeywords(text, rules = weightLossRules) {
  * @param {object[]} [rules]
  * @returns {{ overallPass: boolean, findings: object[], flattenedText: string }}
  */
-export function scanMedexpressHtml(html, rules = medexpressRules) {
+export function scanReferenceFolderHtml(html, rules = weightLossRules) {
   const flattenedText = flattenScrHtml(html);
-  const result = scanMedexpressKeywords(flattenedText, rules);
+  const result = scanReferenceFolderKeywords(flattenedText, rules);
   return { ...result, flattenedText };
 }
 
-export { medexpressRules as MEDEXPRESS_RULES };
+export { weightLossRules as REFERENCE_FOLDER_RULES };

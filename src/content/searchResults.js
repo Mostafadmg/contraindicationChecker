@@ -1,5 +1,5 @@
 /**
- * NHS search results — parse rows, match patient, auto-select (MedExpress speed).
+ * NHS search results — parse rows, match patient, auto-select (ReferenceFolder speed).
  */
 
 import { SEARCH_RESULTS } from '../config/selectors.config.js';

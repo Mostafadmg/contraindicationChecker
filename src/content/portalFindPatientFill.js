@@ -1,5 +1,5 @@
 /**
- * Plain-script find patient fill — MedExpress Advanced search sequence.
+ * Plain-script find patient fill — ReferenceFolder Advanced search sequence.
  */
 (function () {
   const FIND_PATIENT_RE = /\/nationalcarerecordsservice\/app\/find_patient/;

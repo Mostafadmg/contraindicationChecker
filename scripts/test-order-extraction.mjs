@@ -3,7 +3,7 @@
  * Usage: node scripts/test-order-extraction.mjs
  */
 import { JSDOM } from 'jsdom';
-import { scanMedexpressHtml } from '../src/engine/medexpressKeywordEngine.js';
+import { scanReferenceFolderHtml } from '../src/engine/referenceFolderKeywordEngine.js';
 
 const COMPLETE_ORDER_HTML = `
 <div class="od2-col-left">
@@ -73,5 +73,5 @@ console.log('Complete patient:', runExtraction(COMPLETE_ORDER_HTML));
 console.log('Incomplete patient:', runExtraction(INCOMPLETE_ORDER_HTML));
 
 const failHtml = '<html><body>Patient history includes Pancreatitis and insulin glargine</body></html>';
-const scan = scanMedexpressHtml(failHtml);
+const scan = scanReferenceFolderHtml(failHtml);
 console.log('Keyword fail test:', scan.overallPass ? 'PASS' : 'FAIL', '- hits:', scan.findings.map((f) => `${f.ruleId}:${f.keyword}`).join(', '));

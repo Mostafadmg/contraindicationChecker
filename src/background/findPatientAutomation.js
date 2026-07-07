@@ -1,5 +1,5 @@
 /**
- * Background find-patient automation — MAIN world form fill (MedExpress-style).
+ * Background find-patient automation — MAIN world form fill (ReferenceFolder-style).
  */
 
 import { getFlow, setFlow } from '../lib/storage.js';

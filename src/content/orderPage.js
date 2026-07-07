@@ -246,7 +246,7 @@ export function initOrderPageTrigger() {
   }
 }
 
-/** MedExpress-style: portal opens immediately; patient scrape runs in parallel. */
+/** ReferenceFolder-style: portal opens immediately; patient scrape runs in parallel. */
 export function handleScrButtonClick() {
   void runScrFromOrder({ openPortal: true });
 }

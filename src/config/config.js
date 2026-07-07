@@ -1,18 +1,18 @@
 /**
  * Extension-wide behavioural flags and timing defaults.
- * Timings aligned with MedExpress SCR (fast 100ms DOM polling).
+ * Timings aligned with ReferenceFolder SCR (fast 100ms DOM polling).
  */
 
-/** Auto-click consent Yes — matches MedExpress automation speed. */
+/** Auto-click consent Yes — matches ReferenceFolder automation speed. */
 export const AUTO_CONFIRM_CONSENT = true;
 
-/** DOM wait timeout (MedExpress: 5s). */
+/** DOM wait timeout (ReferenceFolder: 5s). */
 export const DOM_WAIT_TIMEOUT_MS = 5000;
 
 /** Default timeout for waitForElement across portal automation steps. */
 export const DEFAULT_TIMEOUT_MS = DOM_WAIT_TIMEOUT_MS;
 
-/** Fast poll interval for NHS SPA steps (MedExpress: 100ms). */
+/** Fast poll interval for NHS SPA steps (ReferenceFolder: 100ms). */
 export const DOM_POLL_INTERVAL_MS = 100;
 
 /** Inject a fallback "Scan SCR" button next to the order-page trigger. */

@@ -95,7 +95,7 @@
 <h1>EveryDayMeds SCR Pre-Screen</h1>
 <p class="subtitle">
   Complete reference — what data is read, what is searched, and how PASS/FAIL works.<br>
-  Extension v2.0.x · Based on MedExpress keyword rules (R001–R006)
+  Extension v2.0.x · Based on ReferenceFolder keyword rules (R001–R006)
 </p>
 
 <h2>End-to-end flow</h2>
@@ -158,7 +158,7 @@
   <ul>
     <li><span class="file">src/conditions/&lt;condition&gt;/rules.json</span> — add/remove keywords per prescription condition</li>
     <li><span class="file">src/conditions/registry.json</span> — register new conditions</li>
-    <li><span class="file">src/engine/medexpressKeywordEngine.js</span> — matching algorithm (rarely need to change)</li>
+    <li><span class="file">src/engine/referenceFolderKeywordEngine.js</span> — matching algorithm (rarely need to change)</li>
   </ul>
 </div>
 
@@ -175,9 +175,9 @@
 <p class="warn"><strong>Note:</strong> Height is stored as the numeric value from SCR (e.g. 1.68 may display as “1.68 cm” — unit labelling in results is cosmetic).</p>
 
 <h2>Phase 5 — Results page display</h2>
-<p>Opens <strong>MedExpress keyword tool</strong> (<span class="file">keywords-tool.html</span> + <span class="file">compiled/keywords-tool.js</span>) — same React UI as MedExpress SCR extension.</p>
+<p>Opens <strong>ReferenceFolder keyword tool</strong> (<span class="file">keywords-tool.html</span> + <span class="file">compiled/keywords-tool.js</span>) — same React UI as ReferenceFolder SCR extension.</p>
 <p>SCR HTML is sent via <code>renderSCRContent</code> message after the tab loads. Patient header uses order-page <code>userData</code>.</p>
-<p><strong>Custom EDM UI (optional):</strong> <span class="file">src/ui/result.html</span> — not used by default; customise MedExpress tool or fork <span class="file">compiled/</span> when ready.</p>
+<p><strong>Custom EDM UI (optional):</strong> <span class="file">src/ui/result.html</span> — not used by default; customise ReferenceFolder tool or fork <span class="file">compiled/</span> when ready.</p>
 
 <h2>Clinical keyword rules (R001–R006)</h2>
 <p>All rules use <code>fail_if_found: true</code> — finding any keyword below flags that rule as FAIL.</p>
@@ -305,7 +305,7 @@
   <tr><td>Change order page selectors</td><td><code>main-page.js</code></td></tr>
   <tr><td>Change NHS org check</td><td><code>config.js</code> → AUTH_TEXT / AUTH_ORG_CODE</td></tr>
   <tr><td>Change results page look</td><td><code>src/ui/result.html</code> + <code>result.css</code></td></tr>
-  <tr><td>Stricter matching (whole words only)</td><td><code>src/engine/medexpressKeywordEngine.js</code> → <code>findKeywordMatches()</code></td></tr>
+  <tr><td>Stricter matching (whole words only)</td><td><code>src/engine/referenceFolderKeywordEngine.js</code> → <code>findKeywordMatches()</code></td></tr>
 </table>
 
 <h2>Rule JSON shape (for new rules)</h2>

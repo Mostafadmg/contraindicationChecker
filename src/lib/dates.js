@@ -67,7 +67,7 @@ function formatIso(date) {
 }
 
 /**
- * NHS advanced search single-date field expects DD/MM/YYYY (MedExpress format).
+ * NHS advanced search single-date field expects DD/MM/YYYY (ReferenceFolder format).
  * @param {string|object} rawOrPatient
  * @returns {string}
  */

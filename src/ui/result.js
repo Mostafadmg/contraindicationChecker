@@ -1,5 +1,5 @@
 /**
- * Results page — reads scanResult from session storage and renders MedExpress-style summary.
+ * Results page — reads scanResult from session storage and renders ReferenceFolder-style summary.
  */
 
 import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
@@ -30,7 +30,7 @@ async function init() {
 
   renderOverallResult(scanData);
   renderPatientHeader(scanData);
-  renderMedexpressRules(scanData.scan);
+  renderReferenceFolderRules(scanData.scan);
   renderKeyData(scanData.scan);
   renderSupplementary(scanData.scan);
   bindToolbar();
@@ -50,13 +50,13 @@ function showError(msg) {
 
 /** @param {object} data */
 function renderOverallResult(data) {
-  const medexpress = data.scan?.medexpress;
+  const referenceFolder = data.scan?.referenceFolder;
   const section = document.getElementById('overall-result');
   const inner = document.getElementById('overall-result-inner');
-  if (!section || !inner || !medexpress) return;
+  if (!section || !inner || !referenceFolder) return;
 
   section.removeAttribute('hidden');
-  const pass = medexpress.overallPass;
+  const pass = referenceFolder.overallPass;
   inner.className = `overall-result__inner overall-result__inner--${pass ? 'pass' : 'fail'}`;
   inner.innerHTML = `
     <div class="overall-result__status">
@@ -65,7 +65,7 @@ function renderOverallResult(data) {
         <strong>${pass ? 'No keywords detected' : 'Keywords detected in SCR'}</strong>
         <p>${pass
     ? 'None of the 6 clinical keyword rules (R001–R006) matched the Summary Care Record.'
-    : `${medexpress.findings.length} keyword match${medexpress.findings.length === 1 ? '' : 'es'} found — review rules below.`}</p>
+    : `${referenceFolder.findings.length} keyword match${referenceFolder.findings.length === 1 ? '' : 'es'} found — review rules below.`}</p>
       </div>
     </div>
   `;
@@ -101,15 +101,15 @@ function renderPatientHeader(data) {
 }
 
 /** @param {object} scan */
-function renderMedexpressRules(scan) {
+function renderReferenceFolderRules(scan) {
   const container = document.getElementById('rules-findings');
-  const medexpress = scan?.medexpress;
-  if (!container || !medexpress) {
+  const referenceFolder = scan?.referenceFolder;
+  if (!container || !referenceFolder) {
     if (container) container.innerHTML = '<p class="empty-state">No rule scan data available.</p>';
     return;
   }
 
-  const findingsByRule = groupFindingsByRule(medexpress.findings);
+  const findingsByRule = groupFindingsByRule(referenceFolder.findings);
   container.innerHTML = weightLossRules
     .map((rule) => renderRuleCard(rule, findingsByRule[rule.id] || []))
     .join('');
@@ -146,7 +146,7 @@ function renderRuleCard(rule, hits) {
     ? hits
       .map(
         (h) => `
-        <div class="rule-hit" data-search="${escapeHtml(normaliseMedexpressSearch(h))}">
+        <div class="rule-hit" data-search="${escapeHtml(normaliseReferenceFolderSearch(h))}">
           <p><strong>Keyword:</strong> ${escapeHtml(h.keyword)}${h.actualMatch && h.actualMatch !== h.keyword ? ` → matched "${escapeHtml(h.actualMatch)}"` : ''}</p>
           ${h.snippet ? `<div class="finding-card__excerpt">${escapeHtml(h.snippet)}</div>` : ''}
         </div>`
@@ -170,7 +170,7 @@ function renderRuleCard(rule, hits) {
 }
 
 /** @param {object} f */
-function normaliseMedexpressSearch(f) {
+function normaliseReferenceFolderSearch(f) {
   return [f.ruleId, f.ruleName, f.keyword, f.snippet, f.actualMatch].filter(Boolean).join(' ').toLowerCase();
 }
 

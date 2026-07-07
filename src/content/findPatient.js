@@ -1,5 +1,5 @@
 /**
- * NHS find-patient — advanced search (MedExpress: single DOB, fast poll, immediate submit).
+ * NHS find-patient — advanced search (ReferenceFolder: single DOB, fast poll, immediate submit).
  */
 
 import { FIND_PATIENT, SEARCH_RESULTS } from '../config/selectors.config.js';

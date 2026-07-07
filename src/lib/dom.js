@@ -5,7 +5,7 @@
 import { DOM_WAIT_TIMEOUT_MS, DOM_POLL_INTERVAL_MS } from '../config/config.js';
 
 /**
- * Fast poll until any selector matches (MedExpress-style).
+ * Fast poll until any selector matches (ReferenceFolder-style).
  * @param {string[]} selectors
  * @param {{ timeout?: number, interval?: number, root?: ParentNode }} [options]
  * @returns {Promise<Element>}

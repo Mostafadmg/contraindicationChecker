@@ -1,4 +1,4 @@
-// Configuration — same shape as MedExpress SCR extension
+// Configuration — same shape as ReferenceFolder SCR extension
 const SCR_CONFIG = {
   NHS_URL:
     'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',

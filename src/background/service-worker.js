@@ -1,5 +1,5 @@
 /**
- * Background — MedExpress SCR pattern (in-memory userData per NHS tab).
+ * Background — ReferenceFolder SCR pattern (in-memory userData per NHS tab).
  */
 
 const NHS_URL =
@@ -252,7 +252,7 @@ function handleShouldRunAutomation(_request, sender, sendResponse) {
   sendResponse({ shouldRun: false });
 }
 
-/** MedExpress: open keywords-tool.html and push SCR HTML via renderSCRContent. */
+/** ReferenceFolder: open keywords-tool.html and push SCR HTML via renderSCRContent. */
 async function handleScrContentRetrieved(request, _sender, sendResponse) {
   const { content, userData } = request;
 

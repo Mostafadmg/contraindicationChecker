@@ -1,6 +1,6 @@
 /**
- * One-time build script: extract MedExpress keyword rules from compiled bundle.
- * Usage: node scripts/extract-medexpress-rules.mjs
+ * One-time build script: extract ReferenceFolder keyword rules from compiled bundle.
+ * Usage: node scripts/extract-reference-folder-rules.mjs
  */
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const srcPath = path.resolve(
   __dirname,
-  '../../medexpress SCR/compiled/keywords-tool.js'
+  '../../ReferenceFolder/compiled/keywords-tool.js'
 );
 const outPath = path.resolve(__dirname, '../src/conditions/weight-loss/rules.json');
 

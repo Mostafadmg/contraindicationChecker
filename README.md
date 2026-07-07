@@ -66,7 +66,7 @@ Each condition folder contains:
 
 See `src/conditions/README.md` for the full editing guide.
 
-## Reload after changesmed
+## Reload after changes
 
 1. Edit the relevant `rules.json` under `src/conditions/<condition>/`.
 2. Go to `chrome://extensions` → reload **EveryDayMeds SCR Pre-Screen**.
@@ -74,3 +74,7 @@ See `src/conditions/README.md` for the full editing guide.
 
 ## Scripts
 
+| Command | Purpose |
+|---------|---------|
+| `node scripts/patch-keywords-tool.mjs` | Patch compiled bundle for dynamic per-condition rules |
+| `node scripts/extract-reference-folder-rules.mjs` | Re-extract weight-loss rules from ReferenceFolder bundle |

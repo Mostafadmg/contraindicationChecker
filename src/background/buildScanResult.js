@@ -1,8 +1,8 @@
 /**
- * Build EDM results payload from SCR HTML (after MedExpress-style retrieval).
+ * Build EDM results payload from SCR HTML (after ReferenceFolder-style retrieval).
  */
 
-import { scanMedexpressHtml } from '../engine/medexpressKeywordEngine.js';
+import { scanReferenceFolderHtml } from '../engine/referenceFolderKeywordEngine.js';
 import { extractBmiFromScrHtml } from '../engine/bmiExtractor.js';
 
 /**
@@ -11,7 +11,7 @@ import { extractBmiFromScrHtml } from '../engine/bmiExtractor.js';
  */
 export function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
   const wrappedHtml = `<!DOCTYPE html><html><body><div class="scr-print-wrapper">${scrInnerHtml}</div></body></html>`;
-  const medexpress = scanMedexpressHtml(wrappedHtml);
+  const referenceFolder = scanReferenceFolderHtml(wrappedHtml);
   const bmi = extractBmiFromScrHtml(wrappedHtml);
 
   return {
@@ -25,9 +25,9 @@ export function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
     scan: {
       banner: {},
       medications: [],
-      medexpress: {
-        overallPass: medexpress.overallPass,
-        findings: medexpress.findings,
+      referenceFolder: {
+        overallPass: referenceFolder.overallPass,
+        findings: referenceFolder.findings,
       },
       bmi,
     },
