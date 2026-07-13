@@ -28,12 +28,12 @@ export const URLS = {
 export const PORTAL = {
   /** Role confirm page — NHS may redirect here even when opening find_patient. */
   landingUrl:
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/landing',
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/landing',
   /** Tab opened from Rx order — go straight to find patient (ReferenceFolder). */
   entryUrl:
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
   findPatientUrl:
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
   landingConfirmButton: '#confirm-current-role',
   roleSelectHeader: '#select-role-header',
   findPatientBasicTab: '#basic-search-tab',
@@ -80,8 +80,12 @@ export const FIND_PATIENT = {
   lastName: '#advanced-search-form-surname',
   dobFrom: '#advanced-search-form-dob-date-range-from',
   dobTo: '#advanced-search-form-dob-date-range-to',
+  /** On the new portal this often means "Switch to date range" when already in single mode. */
   dobSingleDateLink: '#advanced-search-form-dob-control-a',
   dobSingle: '#advanced-search-form-dob-single',
+  /** Fallback when single-date mode is already active (placeholder text from NHS UI). */
+  dobSingleByPlaceholder:
+    '#advanced-search-form input[placeholder*="any format"], #advanced-search-form input[placeholder*="Type or paste"]',
   postcode: '#advanced-search-form-postcode',
   submitButton: '.patient-search-form__button, #advanced-search-form button[type="submit"]',
 };

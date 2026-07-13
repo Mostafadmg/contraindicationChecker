@@ -1,9 +1,9 @@
 // Configuration — same shape as ReferenceFolder SCR extension
 const SCR_CONFIG = {
   NHS_URL:
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
   MAIN_APP_HOMEPAGE: 'https://rx.everydaymeds.co.uk',
-  EXTENSION_VERSION: '2.0.4',
+  EXTENSION_VERSION: '2.3.6',
   /** Shown on NHS landing role-confirm page for EveryDayMeds */
   AUTH_TEXT: 'EVERYDAYMEDS',
   AUTH_ORG_CODE: 'FJE59',

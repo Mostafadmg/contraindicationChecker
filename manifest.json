@@ -4,17 +4,19 @@
 
   "name": "EveryDayMeds SCR Pre-Screen",
 
-  "version": "2.2.0",
+  "version": "2.3.6",
 
   "description": "Automates NHS SCR navigation and presents a clinical pre-screen summary for prescribers.",
 
-  "permissions": ["storage", "tabs", "webNavigation", "sidePanel"],
+  "permissions": ["storage", "tabs", "webNavigation", "sidePanel", "scripting"],
 
   "host_permissions": [
 
     "https://rx.everydaymeds.co.uk/*",
 
-    "https://portal.spineservices.nhs.uk/*"
+    "https://portal.spineservices.nhs.uk/*",
+
+    "https://national-care-records-service.nhs.uk/*"
 
   ],
 
@@ -53,7 +55,10 @@
         "src/content/scripts/automate-scr.js"
       ],
 
-      "matches": ["https://portal.spineservices.nhs.uk/nationalcarerecordsservice/*"]
+      "matches": [
+        "https://portal.spineservices.nhs.uk/nationalcarerecordsservice/*",
+        "https://national-care-records-service.nhs.uk/nationalcarerecordsservice/*"
+      ]
 
     }
 

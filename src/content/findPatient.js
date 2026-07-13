@@ -51,6 +51,11 @@ export async function handleFindPatient() {
     const form = document.querySelector(FIND_PATIENT.form);
     if (!form) throw new Error('Advanced search form not found');
 
+    if (isAdvancedFormFilled(form, patient)) {
+      await setFlow({ ...(await getFlow()), findPatientDone: true });
+      return;
+    }
+
     await fillAdvancedSearch(form, patient);
 
     const submitBtn = document.querySelector('#advanced-search-form button[type="submit"]');
@@ -93,14 +98,23 @@ async function fillAdvancedSearch(form, patient) {
   if (lastNameEl) setNativeValue(lastNameEl, patient.lastName || '');
 
   const singleDateLink = form.querySelector(FIND_PATIENT.dobSingleDateLink);
-  if (singleDateLink) {
-    singleDateLink.click();
-    await waitForContentChange([FIND_PATIENT.dobSingle], {
-      timeout: DOM_WAIT_TIMEOUT_MS,
-    }).catch(() => {});
+  let dobSingle =
+    form.querySelector(FIND_PATIENT.dobSingle)
+    || form.querySelector(FIND_PATIENT.dobSingleByPlaceholder);
+  if (!dobSingle && singleDateLink) {
+    const linkText = (singleDateLink.textContent || '').toLowerCase();
+    if (!linkText.includes('range') && !linkText.includes('age')) {
+      singleDateLink.click();
+      await waitForContentChange(
+        [FIND_PATIENT.dobSingle, FIND_PATIENT.dobSingleByPlaceholder],
+        { timeout: DOM_WAIT_TIMEOUT_MS },
+      ).catch(() => {});
+      dobSingle =
+        form.querySelector(FIND_PATIENT.dobSingle)
+        || form.querySelector(FIND_PATIENT.dobSingleByPlaceholder);
+    }
   }
 
-  const dobSingle = form.querySelector(FIND_PATIENT.dobSingle);
   const dobNhs = formatDobForNhs(patient);
   if (dobSingle) {
     setNativeValue(dobSingle, dobNhs);
@@ -116,4 +130,31 @@ async function fillAdvancedSearch(form, patient) {
     const postcodeEl = form.querySelector(FIND_PATIENT.postcode);
     if (postcodeEl) setNativeValue(postcodeEl, patient.postcode);
   }
+}
+
+function normaliseDobDigits(value) {
+  return String(value || '').replace(/\D/g, '');
+}
+
+/** @param {HTMLFormElement} form @param {object} patient */
+function isAdvancedFormFilled(form, patient) {
+  const firstNameEl = form.querySelector(FIND_PATIENT.firstName);
+  const lastNameEl = form.querySelector(FIND_PATIENT.lastName);
+  const dobEl =
+    form.querySelector(FIND_PATIENT.dobSingle)
+    || form.querySelector(FIND_PATIENT.dobSingleByPlaceholder);
+  if (!firstNameEl || !lastNameEl || !dobEl) return false;
+
+  const expectedDob = formatDobForNhs(patient);
+  const fnMatch =
+    (firstNameEl.value || '').trim().toLowerCase()
+    === (patient.firstName || '').trim().toLowerCase();
+  const lnMatch =
+    (lastNameEl.value || '').trim().toLowerCase()
+    === (patient.lastName || '').trim().toLowerCase();
+  const dobMatch =
+    normaliseDobDigits(dobEl.value) === normaliseDobDigits(expectedDob)
+    || (dobEl.value || '').trim() === expectedDob.trim();
+
+  return fnMatch && lnMatch && dobMatch;
 }

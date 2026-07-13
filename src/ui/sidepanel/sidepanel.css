@@ -1,114 +1,109 @@
-.edm-sp-header {
-  padding: 1rem 1rem 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
-  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
-}
-
-.edm-sp-header h1 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.edm-sp-header p {
-  margin: 0.35rem 0 0;
-  font-size: 0.8125rem;
-  color: #64748b;
-  line-height: 1.4;
-}
-
-body {
-  margin: 0;
-  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-  background: #fff;
-  color: #0f172a;
-}
-
-.edm-sp-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-}
-
-.edm-sp-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.875rem 0.9rem;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  background: #fff;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-}
-
-.edm-sp-card:hover {
-  border-color: #93c5fd;
-  background: #f8fafc;
-}
-
-.edm-sp-card.is-active {
-  border-color: #2563eb;
-  background: #eff6ff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-.edm-sp-card__icon {
-  font-size: 1.35rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.edm-sp-card__body {
-  min-width: 0;
-}
-
-.edm-sp-card__title {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.edm-sp-card__desc {
-  margin-top: 0.2rem;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: #64748b;
-}
-
-.edm-sp-card__badge {
-  margin-top: 0.45rem;
-  display: inline-block;
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #1d4ed8;
-  background: #dbeafe;
-  padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-}
-
-.edm-sp-footer {
-  padding: 0.75rem 1rem 1rem;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.edm-sp-active {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #1e40af;
-}
-
-.edm-sp-hint {
-  margin: 0.5rem 0 0;
-  font-size: 0.6875rem;
-  line-height: 1.45;
-  color: #94a3b8;
-}
+.edm-sp-header {
+  padding: 1rem 1rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.edm-sp-header h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.edm-sp-header p {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  background: #fff;
+  color: #0f172a;
+  min-height: 100%;
+  overflow-y: auto;
+}
+
+.edm-sp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.edm-sp-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.875rem 0.9rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.edm-sp-card:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
+.edm-sp-card.is-active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.edm-sp-card__icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.edm-sp-card__body {
+  min-width: 0;
+}
+
+.edm-sp-card__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.edm-sp-card__desc {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+.edm-sp-card__badge {
+  margin-top: 0.45rem;
+  display: inline-block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+}
+
+.edm-sp-footer {
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.edm-sp-active {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e40af;
+}

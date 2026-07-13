@@ -37,9 +37,16 @@ function fillFindPatientMainWorld(patient) {
   }
 
   function clickEl(el) {
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
-    el.focus();
     const rect = el.getBoundingClientRect();
+    const inView =
+      rect.top >= 0
+      && rect.left >= 0
+      && rect.bottom <= window.innerHeight
+      && rect.right <= window.innerWidth;
+    if (!inView) {
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+    el.focus();
     const opts = {
       bubbles: true,
       cancelable: true,
@@ -79,8 +86,45 @@ function fillFindPatientMainWorld(patient) {
     return false;
   }
 
+  function findDobInput() {
+    return (
+      document.querySelector('#advanced-search-form-dob-single')
+      || document.querySelector('#advanced-search-form input[id*="dob-single"]')
+      || document.querySelector('#advanced-search-form input[placeholder*="any format"]')
+      || document.querySelector('#advanced-search-form input[placeholder*="Type or paste"]')
+    );
+  }
+
+  function normaliseDobDigits(value) {
+    return String(value || '').replace(/\D/g, '');
+  }
+
+  function isFormFilledForPatient(p) {
+    const firstNameEl = document.querySelector('#advanced-search-form-firstname');
+    const lastNameEl = document.querySelector('#advanced-search-form-surname');
+    const dobInput = findDobInput();
+    if (!firstNameEl || !lastNameEl || !dobInput) return false;
+
+    const expectedDob = formatDob(p);
+    const fnMatch =
+      (firstNameEl.value || '').trim().toLowerCase()
+      === (p.firstName || '').trim().toLowerCase();
+    const lnMatch =
+      (lastNameEl.value || '').trim().toLowerCase()
+      === (p.lastName || '').trim().toLowerCase();
+    const dobMatch =
+      normaliseDobDigits(dobInput.value) === normaliseDobDigits(expectedDob)
+      || (dobInput.value || '').trim() === expectedDob.trim();
+
+    return fnMatch && lnMatch && dobMatch;
+  }
+
   if (document.querySelector('.query-results-container')) {
     return 'results-ready';
+  }
+
+  if (isFormFilledForPatient(patient)) {
+    return 'form-already-filled';
   }
 
   const firstNameEl = document.querySelector('#advanced-search-form-firstname');
@@ -100,10 +144,12 @@ function fillFindPatientMainWorld(patient) {
   const lastNameEl = document.querySelector('#advanced-search-form-surname');
   if (!genderRadio || !lastNameEl) return 'form-loading';
 
-  let dobInput = document.querySelector('#advanced-search-form-dob-single');
+  let dobInput = findDobInput();
   if (!dobInput) {
     const singleLink = document.querySelector('#advanced-search-form-dob-control-a');
-    if (singleLink) {
+    const linkText = (singleLink?.textContent || '').toLowerCase();
+    // New portal defaults to single DOB; that link switches TO date range — do not click it.
+    if (singleLink && !linkText.includes('range') && !linkText.includes('age')) {
       clickEl(singleLink);
       return 'dob-mode-clicked';
     }
@@ -133,7 +179,8 @@ export function initFindPatientAutomation() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'session') return;
     if (changes.pendingPatient || changes.flow || changes.scanPending) {
-      chrome.storage.session.get('portalTabId').then(({ portalTabId }) => {
+      chrome.storage.session.get(['portalTabId', 'flow']).then(({ portalTabId, flow }) => {
+        if (flow?.findPatientDone) return;
         if (portalTabId != null) scheduleFindPatientRetries(portalTabId);
       });
     }
@@ -184,7 +231,7 @@ export function scheduleFindPatientRetries(tabId) {
         args: [patient],
       });
 
-      if (result === 'results-ready' || result === 'submitted') {
+      if (result === 'results-ready' || result === 'submitted' || result === 'form-already-filled') {
         console.info('[edm-scr] Find patient filled (MAIN):', result, patient.firstName, patient.lastName);
         await markFindPatientDone();
         stopFindPatientRetries(tabId);
@@ -220,10 +267,20 @@ async function onTabUpdated(tabId, changeInfo, tab) {
 }
 
 async function shouldAutomateFindPatient(tabId) {
-  const data = await chrome.storage.session.get(['flow', 'scanPending', 'portalTabId']);
+  const data = await chrome.storage.session.get([
+    'flow',
+    'scanPending',
+    'portalTabId',
+    'scrReturnSession',
+  ]);
   const flow = data.flow || {};
+  const scrSession = data.scrReturnSession || {};
   if (flow.findPatientDone || flow.scanComplete) return false;
   if (data.portalTabId === tabId) return true;
+  if (scrSession.nhsTabId === tabId) return true;
+  if (Array.isArray(scrSession.openedTabIds) && scrSession.openedTabIds.includes(tabId)) {
+    return true;
+  }
   if (data.scanPending) return true;
   if (flow.active) return true;
   return false;

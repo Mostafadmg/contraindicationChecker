@@ -2,12 +2,12 @@
  * Background landing automation — inject clicks into NHS /landing via MAIN world.
  */
 
+import { NHS_FIND_PATIENT_URL } from '../config/portalUrls.js';
 import { getFlow, setFlow } from '../lib/storage.js';
 
 const LANDING_RE = /\/nationalcarerecordsservice\/app\/landing/;
 const FIND_PATIENT_RE = /\/nationalcarerecordsservice\/app\/find_patient/;
-const FIND_PATIENT_URL =
-  'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
+const FIND_PATIENT_URL = NHS_FIND_PATIENT_URL;
 const AUTH_SUBSTRING = 'FJE59';
 
 /** @type {Map<number, ReturnType<typeof setTimeout>>} */
@@ -17,7 +17,7 @@ const retryTimers = new Map();
 function GetLandingClickResult(attempt) {
   const AUTH = 'FJE59';
   const FIND_PATIENT_URL =
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient';
 
   function isFindPatientReady() {
     return Boolean(
@@ -113,10 +113,21 @@ async function onTabUpdated(tabId, changeInfo, tab) {
 }
 
 async function shouldAutomateLanding(tabId) {
-  const data = await chrome.storage.session.get(['flow', 'pendingPatient', 'scanPending', 'portalTabId']);
+  const data = await chrome.storage.session.get([
+    'flow',
+    'pendingPatient',
+    'scanPending',
+    'portalTabId',
+    'scrReturnSession',
+  ]);
   const flow = data.flow || {};
+  const scrSession = data.scrReturnSession || {};
   if (flow.landingDone) return false;
   if (data.portalTabId === tabId) return true;
+  if (scrSession.nhsTabId === tabId) return true;
+  if (Array.isArray(scrSession.openedTabIds) && scrSession.openedTabIds.includes(tabId)) {
+    return true;
+  }
   if (data.scanPending) return true;
   if (flow.active) return true;
   if (data.pendingPatient) return true;

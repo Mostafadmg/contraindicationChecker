@@ -18,6 +18,38 @@
     console.log("SCR site, running automation")
     initializeNHSPageHandler();
     scheduleScrResultsRecovery();
+    watchFindPatientManualEdit();
+  }
+
+  /** Stop background find-patient retries so the user can scroll and edit the form. */
+  function pauseFindPatientAutomation() {
+    chrome.storage.session.get(["flow"], (data) => {
+      const flow = data.flow || {};
+      if (!flow.findPatientDone) {
+        chrome.storage.session.set({
+          flow: { ...flow, findPatientDone: true, landingDone: true, active: true },
+        });
+      }
+    });
+  }
+
+  /** When the user focuses any Advanced search field, stop automation interference. */
+  function watchFindPatientManualEdit() {
+    if (!location.pathname.includes("/find_patient")) return;
+    document.addEventListener(
+      "focusin",
+      (e) => {
+        if (e.target.closest("#advanced-search-form")) {
+          pauseFindPatientAutomation();
+        }
+      },
+      true
+    );
+    window.addEventListener(
+      "wheel",
+      () => pauseFindPatientAutomation(),
+      { passive: true }
+    );
   }
 
   // Initialize NHS page handler - only called when needed
@@ -257,17 +289,56 @@
     console.log("Advanced tab form elements loaded");
   }
 
-  // Click the "single date" link to switch from date range to single date
+  // Resolve the single DOB input (IDs can vary slightly across portal builds)
+  function findDobSingleInput() {
+    const selectors = [
+      "#advanced-search-form-dob-single",
+      "#advanced-search-form input[id*='dob-single']",
+      '#advanced-search-form input[placeholder*="any format"]',
+      '#advanced-search-form input[placeholder*="Type or paste"]',
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) return el;
+    }
+    const labels = document.querySelectorAll("#advanced-search-form label");
+    for (const label of labels) {
+      if (!/date of birth/i.test((label.textContent || "").trim())) continue;
+      const forId = label.getAttribute("for");
+      if (forId) {
+        const byFor = document.getElementById(forId);
+        if (byFor && byFor.tagName === "INPUT") return byFor;
+      }
+      const nested = label.querySelector("input:not([type='hidden'])");
+      if (nested) return nested;
+    }
+    return null;
+  }
+
+  // Ensure single-date DOB mode. New portal defaults to single DOB; the control
+  // link then says "Switch to date range" — clicking it removes the field.
   async function clickSingleDateLink() {
-    const singleDateLink = document.querySelector(
+    if (findDobSingleInput()) {
+      console.log("Already in single date of birth mode");
+      return;
+    }
+
+    const controlLink = document.querySelector(
       "#advanced-search-form-dob-control-a"
     );
-    if (!singleDateLink) {
+    if (!controlLink) {
       throw new Error("Single date link not found");
     }
-    singleDateLink.click();
+
+    const linkText = (controlLink.textContent || "").toLowerCase();
+    if (linkText.includes("range") || linkText.includes("age")) {
+      throw new Error(
+        "Date of birth single input not found (form control offers range/age only)"
+      );
+    }
+
+    controlLink.click();
     console.log("Single date link clicked");
-    // Wait for single date field to appear
     await waitForContentChange(["#advanced-search-form-dob-single"]);
   }
 
@@ -337,6 +408,9 @@
 
     // Step 7: Fill date of birth
     fillDateOfBirth(userData.dateOfBirth);
+
+    // Stop background injector from re-filling / scroll-snapping while user reviews
+    pauseFindPatientAutomation();
 
     // Step 8: Click find patient button
     clickFindPatientButton();
@@ -717,6 +791,9 @@
 
   // Find the continue button (NHS page)
   function findContinueButton() {
+    const byId = document.getElementById('confirm-current-role');
+    if (byId) return byId;
+
     const buttons = document.querySelectorAll(
       'button, input[type="submit"], a'
     );
@@ -798,7 +875,7 @@
 
   // Fill date of birth field
   function fillDateOfBirth(dateOfBirth) {
-    const dobInput = document.querySelector("#advanced-search-form-dob-single");
+    const dobInput = findDobSingleInput();
     if (!dobInput) {
       throw new Error("Date of birth input not found");
     }

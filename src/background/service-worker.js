@@ -2,8 +2,14 @@
  * Background — ReferenceFolder SCR pattern (in-memory userData per NHS tab).
  */
 
-const NHS_URL =
-  'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
+import {
+  NHS_FIND_PATIENT_URL,
+  isNhsPortalUrl,
+} from '../config/portalUrls.js';
+import { initLandingAutomation } from './landingAutomation.js';
+import { initFindPatientAutomation } from './findPatientAutomation.js';
+
+const NHS_URL = NHS_FIND_PATIENT_URL;
 const KEYWORDS_TOOL_PATH = 'keywords-tool.html';
 const SCR_RETURN_KEY = 'scrReturnSession';
 const RX_ORDER_RE = /rx\.everydaymeds\.co\.uk\/order\//i;
@@ -87,8 +93,7 @@ async function saveScrReturnSession(partial) {
 
 function isScrWorkflowTab(url) {
   if (!url) return false;
-  return /portal\.spineservices\.nhs\.uk\/nationalcarerecordsservice/i.test(url)
-    || /keywords-tool\.html/i.test(url);
+  return isNhsPortalUrl(url) || /keywords-tool\.html/i.test(url);
 }
 
 async function findExistingRxTab(originalTabId, returnUrl, windowId) {
@@ -153,6 +158,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       handleScrContentRetrieved(request, sender, sendResponse);
       return true;
 
+    case 'rescanSCR':
     case 'rescanScrContent':
       handleRescanScrContent(sendResponse);
       return true;
@@ -216,6 +222,19 @@ function handleOpenNHSPage(request, sender, sendResponse) {
       pendingOpen = null;
       saveScrReturnSession({ nhsTabId: tab.id });
       trackOpenedTab(tab.id);
+
+      // Backup path for background landing/find-patient injectors (MAIN world).
+      chrome.storage.session.set({
+        pendingPatient: request.userData,
+        portalTabId: tab.id,
+        scanPending: true,
+        flow: {
+          active: true,
+          landingDone: false,
+          findPatientDone: false,
+          scanComplete: false,
+        },
+      });
     }
 
     sendResponse({ success: true, tabId: tab.id });
@@ -292,7 +311,7 @@ async function openKeywordToolPage(userData, content) {
           resolve(response);
         });
       });
-      return;
+      return tab.id;
     } catch (err) {
       lastError = err;
       if (attempt < maxAttempts) {
@@ -419,8 +438,11 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (chrome.sidePanel?.setPanelBehavior) {
     chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   }
-  const stored = await chrome.storage.local.get('edmSelectedCondition');
+  const stored = await chrome.storage.local.get(['edmSelectedCondition']);
   if (!stored.edmSelectedCondition) {
     chrome.storage.local.set({ edmSelectedCondition: 'weight-loss' });
   }
 });
+
+initLandingAutomation();
+initFindPatientAutomation();

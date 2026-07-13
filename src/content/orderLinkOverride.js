@@ -3,7 +3,7 @@
  */
 (function () {
   const PORTAL_URL =
-    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
+    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient';
   const TRIGGER = '.scr-cta';
   const HANDLER_POLL_MS = 25;
   const HANDLER_POLL_MAX = 80;

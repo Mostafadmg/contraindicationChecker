@@ -162,8 +162,14 @@ export function isElementVisible(el) {
 
 /** @param {Element} el */
 export function scrollIntoViewIfNeeded(el) {
-  if (!isElementVisible(el)) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const rect = el.getBoundingClientRect();
+  const inView =
+    rect.top >= 0
+    && rect.left >= 0
+    && rect.bottom <= window.innerHeight
+    && rect.right <= window.innerWidth;
+  if (!inView) {
+    el.scrollIntoView({ behavior: 'instant', block: 'nearest' });
   }
 }
 

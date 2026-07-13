@@ -46,9 +46,16 @@
   }
 
   function clickElement(el) {
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
-    el.focus();
     const rect = el.getBoundingClientRect();
+    const inView =
+      rect.top >= 0
+      && rect.left >= 0
+      && rect.bottom <= window.innerHeight
+      && rect.right <= window.innerWidth;
+    if (!inView) {
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+    el.focus();
     const opts = {
       bubbles: true, cancelable: true, view: window,
       clientX: rect.left + rect.width / 2,
@@ -101,25 +108,53 @@
     return data.pendingPatient;
   }
 
+  let stopped = false;
+
+  function stopWatching() {
+    if (stopped) return;
+    stopped = true;
+  }
+
   async function tryFill() {
+    if (stopped) return;
     if (!FIND_PATIENT_RE.test(location.href)) return;
     if (Date.now() - startedAt > MAX_MS) return;
     if (filling) return;
 
     if (document.querySelector('.query-results-container')) {
       await markFindPatientDone();
+      stopWatching();
       return;
     }
 
     const patient = await getPatientIfReady();
     if (!patient) return;
 
+    const firstNameEl = document.querySelector('#advanced-search-form-firstname');
+    const lastNameEl = document.querySelector('#advanced-search-form-surname');
+    const dobInput =
+      document.querySelector('#advanced-search-form-dob-single')
+      || document.querySelector('#advanced-search-form input[id*="dob-single"]')
+      || document.querySelector('#advanced-search-form input[placeholder*="any format"]')
+      || document.querySelector('#advanced-search-form input[placeholder*="Type or paste"]');
+    if (
+      firstNameEl
+      && lastNameEl
+      && dobInput
+      && (firstNameEl.value || '').trim().toLowerCase() === (patient.firstName || '').trim().toLowerCase()
+      && (lastNameEl.value || '').trim().toLowerCase() === (patient.lastName || '').trim().toLowerCase()
+    ) {
+      await markFindPatientDone();
+      stopWatching();
+      return;
+    }
+
     filling = true;
     try {
       showStatus('SCR: filling Advanced search…');
 
-      let firstNameEl = document.querySelector('#advanced-search-form-firstname');
-      if (!firstNameEl) {
+      let firstNameInput = document.querySelector('#advanced-search-form-firstname');
+      if (!firstNameInput) {
         if (!clickAdvancedTab()) return;
         console.info('[edm-scr] Clicked Advanced tab');
         return;
@@ -133,13 +168,19 @@
             : '#advanced-search-form-gender-3';
 
       const genderRadio = document.querySelector(genderSelector);
-      const lastNameEl = document.querySelector('#advanced-search-form-surname');
-      if (!genderRadio || !lastNameEl) return;
+      const lastNameInput = document.querySelector('#advanced-search-form-surname');
+      if (!genderRadio || !lastNameInput) return;
 
-      let dobInput = document.querySelector('#advanced-search-form-dob-single');
-      if (!dobInput) {
+      let dobField =
+        document.querySelector('#advanced-search-form-dob-single') ||
+        document.querySelector('#advanced-search-form input[id*="dob-single"]') ||
+        document.querySelector('#advanced-search-form input[placeholder*="any format"]') ||
+        document.querySelector('#advanced-search-form input[placeholder*="Type or paste"]');
+      if (!dobField) {
         const singleLink = document.querySelector('#advanced-search-form-dob-control-a');
-        if (singleLink) {
+        const linkText = (singleLink?.textContent || '').toLowerCase();
+        // New portal defaults to single DOB; that link switches TO date range — do not click it.
+        if (singleLink && !linkText.includes('range') && !linkText.includes('age')) {
           clickElement(singleLink);
           return;
         }
@@ -148,9 +189,9 @@
 
       clickElement(genderRadio);
       genderRadio.dispatchEvent(new Event('change', { bubbles: true }));
-      setInputValue(firstNameEl, patient.firstName || '');
-      setInputValue(lastNameEl, patient.lastName || '');
-      setInputValue(dobInput, formatDob(patient));
+      setInputValue(firstNameInput, patient.firstName || '');
+      setInputValue(lastNameInput, patient.lastName || '');
+      setInputValue(dobField, formatDob(patient));
 
       if (patient.postcode) {
         const pc = document.querySelector('#advanced-search-form-postcode');
@@ -163,6 +204,7 @@
       clickElement(submitBtn);
       console.info('[edm-scr] Submitted Advanced search:', patient.firstName, patient.lastName);
       await markFindPatientDone();
+      stopWatching();
     } finally {
       filling = false;
     }
