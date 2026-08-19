@@ -4,6 +4,7 @@
  */
 import { JSDOM } from 'jsdom';
 import { scanReferenceFolderHtml } from '../src/engine/referenceFolderKeywordEngine.js';
+import weightLossRules from '../src/conditions/weight-loss/rules.json' with { type: 'json' };
 
 const COMPLETE_ORDER_HTML = `
 <div class="od2-col-left">
@@ -73,5 +74,5 @@ console.log('Complete patient:', runExtraction(COMPLETE_ORDER_HTML));
 console.log('Incomplete patient:', runExtraction(INCOMPLETE_ORDER_HTML));
 
 const failHtml = '<html><body>Patient history includes Pancreatitis and insulin glargine</body></html>';
-const scan = scanReferenceFolderHtml(failHtml);
+const scan = scanReferenceFolderHtml(failHtml, weightLossRules);
 console.log('Keyword fail test:', scan.overallPass ? 'PASS' : 'FAIL', '- hits:', scan.findings.map((f) => `${f.ruleId}:${f.keyword}`).join(', '));

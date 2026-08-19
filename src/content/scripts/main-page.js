@@ -39,7 +39,11 @@
       return;
     }
 
-    handleLoadSCRRequest(userData);
+    const href =
+      link instanceof HTMLAnchorElement
+        ? link.getAttribute('href') || ''
+        : '';
+    handleLoadSCRRequest(userData, href);
   }
 
   function scrapePatientFromOrder() {
@@ -211,11 +215,14 @@
     return userData;
   }
 
-  function handleLoadSCRRequest(userData) {
+  function handleLoadSCRRequest(userData, preferredHref) {
     console.log('EDM SCR — opening NHS portal for', userData.firstName, userData.lastName);
 
+    // Prefer Rx's original NHS/OIDC link; fall back to CIS2-safe legacy portal URL.
+    const openUrl = preferredHref || SCR_CONFIG.NHS_URL;
+
     chrome.runtime.sendMessage(
-      { action: 'openNHSPage', userData },
+      { action: 'openNHSPage', userData, url: openUrl },
       (response) => {
         if (chrome.runtime.lastError) {
           console.error('openNHSPage failed:', chrome.runtime.lastError);
@@ -231,14 +238,16 @@
     );
   }
 
+  /**
+   * Do not rewrite `.scr-cta` away from Rx's NHS auth URL.
+   * Rewriting to the new-host find_patient deep-link can produce a blank CIS2 page
+   * with no login methods. Only ensure target/rel for new-tab opens.
+   */
   function rewriteScrLinks() {
     document.querySelectorAll('.scr-cta').forEach((el) => {
       if (!(el instanceof HTMLAnchorElement)) return;
-      if (el.getAttribute('href') !== SCR_CONFIG.NHS_URL) {
-        el.setAttribute('href', SCR_CONFIG.NHS_URL);
-      }
-      el.target = '_blank';
-      el.rel = 'noopener noreferrer';
+      if (!el.target) el.target = '_blank';
+      if (!el.rel) el.rel = 'noopener noreferrer';
     });
   }
 

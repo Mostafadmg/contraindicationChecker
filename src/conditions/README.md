@@ -48,9 +48,15 @@ The large **R005 Other** list is also split into readable groups in `weight-loss
 
 ## Adding a new condition
 
+Do **not** add keywords to another condition's `rules.json`. Each condition is isolated.
+
 1. Create a folder: `src/conditions/my-condition/`
-2. Add `rules.json` (required), `keyword-groups.json` (optional), `meta.json` (recommended).
-3. Register it in `registry.json`:
+2. Add these files (copy an existing condition as a starting point):
+   - `rules.json` (required) — scan rules + keywords
+   - `keyword-groups.json` (optional) — Keywords modal grouping
+   - `meta.json` (recommended) — SOP notes
+   - `src/conditions/md-rules/<id>.md` — markdown protocol
+3. Register it in `registry.json` only:
 
 ```json
 {
@@ -60,19 +66,34 @@ The large **R005 Other** list is also split into readable groups in `weight-loss
   "icon": "📋",
   "rulesFile": "src/conditions/my-condition/rules.json",
   "keywordGroupsFile": "src/conditions/my-condition/keyword-groups.json",
-  "metaFile": "src/conditions/my-condition/meta.json"
+  "metaFile": "src/conditions/my-condition/meta.json",
+  "markdownFile": "src/conditions/md-rules/my-condition.md"
 }
 ```
 
-4. Reload the extension — no code changes needed if paths match `src/conditions/**/*` in `manifest.json`.
+4. Reload the extension — scanners load files from the registry. Do not import `rules.json` in engine code.
 
 ## Files per condition
 
 ```
-weight-loss/
-├── rules.json           ← SCR scanner reads this
-├── keyword-groups.json  ← UI grouping for “Other” / large rules
-└── meta.json            ← SOP-style documentation for prescribers/devs
+src/conditions/
+├── registry.json
+├── md-rules/                  ← markdown protocol for every condition
+│   ├── weight-loss.md
+│   ├── period-delay.md
+│   ├── erectile-dysfunction.md
+│   ├── migraine.md
+│   ├── premature-ejaculation.md
+│   └── hair-loss.md
+├── weight-loss/
+│   ├── rules.json
+│   ├── keyword-groups.json
+│   └── meta.json
+├── period-delay/
+├── erectile-dysfunction/
+├── migraine/
+├── premature-ejaculation/
+└── hair-loss/
 ```
 
-When you receive an updated SOP, update `rules.json` keywords and `meta.json` summaries to match.
+When you receive an updated SOP, update **that condition's** `rules.json` and `meta.json` only.

@@ -29,9 +29,12 @@ export const PORTAL = {
   /** Role confirm page — NHS may redirect here even when opening find_patient. */
   landingUrl:
     'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/landing',
-  /** Tab opened from Rx order — go straight to find patient (ReferenceFolder). */
+  /**
+   * Tab opened from Rx — use legacy portal host so CIS2 shows login options.
+   * After auth, NHS redirects to national-care-records-service.nhs.uk.
+   */
   entryUrl:
-    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
+    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
   findPatientUrl:
     'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
   landingConfirmButton: '#confirm-current-role',

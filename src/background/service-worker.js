@@ -3,13 +3,14 @@
  */
 
 import {
-  NHS_FIND_PATIENT_URL,
-  isNhsPortalUrl,
+  NHS_OPEN_URL,
+  isScrWorkflowUrl,
+  resolveNhsOpenUrl,
 } from '../config/portalUrls.js';
 import { initLandingAutomation } from './landingAutomation.js';
 import { initFindPatientAutomation } from './findPatientAutomation.js';
 
-const NHS_URL = NHS_FIND_PATIENT_URL;
+const NHS_URL = NHS_OPEN_URL;
 const KEYWORDS_TOOL_PATH = 'keywords-tool.html';
 const SCR_RETURN_KEY = 'scrReturnSession';
 const RX_ORDER_RE = /rx\.everydaymeds\.co\.uk\/order\//i;
@@ -92,8 +93,7 @@ async function saveScrReturnSession(partial) {
 }
 
 function isScrWorkflowTab(url) {
-  if (!url) return false;
-  return isNhsPortalUrl(url) || /keywords-tool\.html/i.test(url);
+  return isScrWorkflowUrl(url);
 }
 
 async function findExistingRxTab(originalTabId, returnUrl, windowId) {
@@ -145,6 +145,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return false;
   }
 
+  if (request.type === 'OPEN_PORTAL_TAB') {
+    handleOpenPortalTab(request, sender, sendResponse);
+    return true;
+  }
+
   switch (request.action) {
     case 'openNHSPage':
       handleOpenNHSPage(request, sender, sendResponse);
@@ -180,8 +185,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
+/**
+ * Lightweight open from orderLinkOverride / orderPage (no patient scrape yet).
+ * Still uses the CIS2-safe legacy portal entry URL.
+ */
+function handleOpenPortalTab(request, sender, sendResponse) {
+  const nhsUrl = resolveNhsOpenUrl(request.url || NHS_URL);
+  handleOpenNHSPage(
+    {
+      action: 'openNHSPage',
+      url: nhsUrl,
+      userData: request.userData || null,
+    },
+    sender,
+    sendResponse
+  );
+}
+
 function handleOpenNHSPage(request, sender, sendResponse) {
-  const nhsUrl = request.url || NHS_URL;
+  const nhsUrl = resolveNhsOpenUrl(request.url || NHS_URL);
   const originalTabId = sender.tab?.id;
   const returnUrl = sender.tab?.url || '';
   const windowId = sender.tab?.windowId;
@@ -224,8 +246,9 @@ function handleOpenNHSPage(request, sender, sendResponse) {
       trackOpenedTab(tab.id);
 
       // Backup path for background landing/find-patient injectors (MAIN world).
+      // Keep findPatientDone false so automation resumes after CIS2 login.
       chrome.storage.session.set({
-        pendingPatient: request.userData,
+        pendingPatient: request.userData || null,
         portalTabId: tab.id,
         scanPending: true,
         flow: {
@@ -237,6 +260,7 @@ function handleOpenNHSPage(request, sender, sendResponse) {
       });
     }
 
+    console.info('[edm-scr] Opened NHS tab:', nhsUrl, 'tabId=', tab.id);
     sendResponse({ success: true, tabId: tab.id });
   });
 }

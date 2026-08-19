@@ -8,7 +8,15 @@
  */
 (function () {
   const REGISTRY = window.EDM_ADVICE_REGISTRY || {
-    matchOrder: ['medications-absolute', 'time-sensitive', 'clinical-details', 'patient-assessment', 'conditions'],
+    matchOrder: [
+      'premature-ejaculation',
+      'erectile-dysfunction',
+      'medications-absolute',
+      'time-sensitive',
+      'clinical-details',
+      'patient-assessment',
+      'conditions',
+    ],
   };
   const RULES = window.EDM_ADVICE_RULES || {};
 
@@ -60,6 +68,8 @@
   function getCategoryMod(rule) {
     const tab = String(rule.tab || '').toLowerCase();
     const type = String(rule.type || '').toLowerCase();
+    const action = String(rule.action || '').toUpperCase();
+    const outcome = String(rule.outcome || '').toLowerCase();
 
     if (tab === 'absolute' || tab === 'med-absolute' || type === 'medications-absolute') {
       return 'absolute';
@@ -73,8 +83,10 @@
     }
     if (type === 'clinical-details') return 'clinical';
     if (type === 'patient-assessment') return 'patient';
+    if (tab === 'counsel' || action === 'COUNSEL' || outcome === 'counsel') return 'patient';
+    if (tab === 'info' || action === 'NONE' || outcome === 'none') return 'review';
     if (tab === 'prescriber-review' || tab === 'med-review') return 'review';
-    if (rule.action === 'REJECT') return 'absolute';
+    if (rule.action === 'REJECT' || outcome === 'reject') return 'absolute';
     return 'review';
   }
 
@@ -441,7 +453,66 @@
     return score > 0 ? { rule, score } : null;
   }
 
+  function getActiveConditionId() {
+    return (
+      document.documentElement?.dataset?.edmCondition
+      || window.edmGetActiveCondition?.()
+      || ''
+    );
+  }
+
+  function namesMatch(a, b) {
+    return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  }
+
+  function matchPrematureEjaculation(ctx) {
+    const rules = RULES.prematureEjaculation || [];
+    if (!rules.length) return null;
+
+    const active = getActiveConditionId();
+    if (active && active !== 'premature-ejaculation') return null;
+
+    const exact = rules.find((rule) => {
+      if (namesMatch(rule.title, ctx.ruleName)) return true;
+      return (rule.matchRuleNames || []).some((name) => namesMatch(name, ctx.ruleName));
+    });
+    if (exact) return { type: 'premature-ejaculation', rule: exact };
+
+    const byId = rules.find((rule) => namesMatch(rule.id, ctx.ruleName) || namesMatch(rule.id, ctx.keyword));
+    if (byId) return { type: 'premature-ejaculation', rule: byId };
+
+    const scored = rules.map((r) => scoreConditionRule(r, ctx)).filter(Boolean);
+    if (!scored.length) return null;
+    scored.sort((a, b) => b.score - a.score);
+    return { type: 'premature-ejaculation', rule: scored[0].rule };
+  }
+
+  function matchErectileDysfunction(ctx) {
+    const rules = RULES.erectileDysfunction || [];
+    if (!rules.length) return null;
+
+    const active = getActiveConditionId();
+    if (active && active !== 'erectile-dysfunction') return null;
+
+    const exact = rules.find((rule) => {
+      if (namesMatch(rule.title, ctx.ruleName)) return true;
+      return (rule.matchRuleNames || []).some((name) => namesMatch(name, ctx.ruleName));
+    });
+    if (exact) return { type: 'erectile-dysfunction', rule: exact };
+
+    const byId = rules.find((rule) => namesMatch(rule.id, ctx.ruleName) || namesMatch(rule.id, ctx.keyword));
+    if (byId) return { type: 'erectile-dysfunction', rule: byId };
+
+    const scored = rules.map((r) => scoreConditionRule(r, ctx)).filter(Boolean);
+    if (!scored.length) return null;
+    scored.sort((a, b) => b.score - a.score);
+    return { type: 'erectile-dysfunction', rule: scored[0].rule };
+  }
+
   function matchCondition(ctx) {
+    const activeCondition = getActiveConditionId();
+    if (activeCondition === 'premature-ejaculation' || activeCondition === 'erectile-dysfunction') return null;
+
     const rules = RULES.conditions || [];
     const keywordKey = ctx.keyword.toLowerCase();
     const keywordHint = KEYWORD_HINTS[keywordKey]
@@ -616,6 +687,14 @@
 
   function matchAdvice(ctx) {
     for (const key of REGISTRY.matchOrder) {
+      if (key === 'premature-ejaculation') {
+        const hit = matchPrematureEjaculation(ctx);
+        if (hit) return hit;
+      }
+      if (key === 'erectile-dysfunction') {
+        const hit = matchErectileDysfunction(ctx);
+        if (hit) return hit;
+      }
       if (key === 'time-sensitive') {
         const hit = matchTimeSensitive(ctx);
         if (hit) return hit;
@@ -1016,6 +1095,76 @@
       </div>`;
   }
 
+  function resolveActionPresentation(rule, timing) {
+    const action = timing?.status === 'reject' ? 'REJECT' : String(rule.action || '').toUpperCase();
+    const outcome = String(rule.outcome || '').toLowerCase();
+
+    if (timing?.status === 'reject' || action === 'REJECT' || outcome === 'reject') {
+      return { actionLabel: 'REJECT IMMEDIATELY', actionClass: 'edm-advice-rule-action--reject' };
+    }
+    if (action === 'COUNSEL' || outcome === 'counsel') {
+      return { actionLabel: 'COUNSEL', actionClass: 'edm-advice-rule-action--review' };
+    }
+    if (action === 'NONE' || outcome === 'none') {
+      return { actionLabel: 'NOT AN EXCLUSION', actionClass: 'edm-advice-rule-action--review' };
+    }
+    return { actionLabel: 'PRESCRIBER REVIEW', actionClass: 'edm-advice-rule-action--review' };
+  }
+
+  function buildProtocolBlock(rule) {
+    const bits = [];
+    if (rule.protocolRef || rule.protocolSection) {
+      bits.push(`
+        <div class="edm-advice-rule-row edm-advice-rule-row--in-body">
+          <span class="edm-advice-rule-label">Protocol</span>
+          <p class="edm-advice-rule-note">${escapeHtml(rule.protocolRef || rule.protocolSection)}</p>
+        </div>`);
+    }
+    if (rule.protocolCondition) {
+      bits.push(`
+        <div class="edm-advice-rule-row edm-advice-rule-row--in-body">
+          <span class="edm-advice-rule-label">Protocol wording</span>
+          <p class="edm-advice-rule-note">${escapeHtml(rule.protocolCondition)}</p>
+        </div>`);
+    }
+    if (rule.summary) {
+      bits.push(`
+        <div class="edm-advice-rule-row edm-advice-rule-row--in-body">
+          <span class="edm-advice-rule-label">Summary</span>
+          <p class="edm-advice-rule-note">${escapeHtml(rule.summary)}</p>
+        </div>`);
+    }
+    if (rule.counselText) {
+      bits.push(`
+        <div class="edm-advice-callout edm-advice-callout--info">${escapeHtml(rule.counselText)}</div>`);
+    }
+    if (rule.patientMessage && rule.patientMessage !== rule.counselText) {
+      bits.push(`
+        <div class="edm-advice-rule-row edm-advice-rule-row--in-body">
+          <span class="edm-advice-rule-label">Patient message</span>
+          <p class="edm-advice-rule-note">${escapeHtml(rule.patientMessage)}</p>
+        </div>`);
+    } else if (rule.patientMessage && !rule.counselText) {
+      bits.push(`
+        <div class="edm-advice-callout edm-advice-callout--info">${escapeHtml(rule.patientMessage)}</div>`);
+    }
+    if (rule.rationale) {
+      bits.push(`
+        <div class="edm-advice-rationale">
+          <strong>Rationale</strong>
+          <span>${escapeHtml(rule.rationale)}</span>
+        </div>`);
+    }
+    if (rule.source) {
+      bits.push(`
+        <div class="edm-advice-rule-row edm-advice-rule-row--in-body">
+          <span class="edm-advice-rule-label">Source</span>
+          <p class="edm-advice-rule-note">${escapeHtml(rule.source)}</p>
+        </div>`);
+    }
+    return bits.join('');
+  }
+
   function buildConditionCard(rule, timing, ctx) {
     if (rule.id === 'ORL-26' && ctx) {
       return buildWeightLossInjectionCard(rule, assessWeightLossInjectionOverlap(ctx));
@@ -1033,14 +1182,14 @@
       conditions.unshift(`Confirm date of ${rule.timeSensitive.eventLabel}`);
     }
 
-    const actionLabel = timing?.status === 'reject' || action === 'REJECT' ? 'REJECT IMMEDIATELY' : 'PRESCRIBER REVIEW';
-    const actionClass = action === 'REJECT' || timing?.status === 'reject'
-      ? 'edm-advice-rule-action--reject'
-      : 'edm-advice-rule-action--review';
+    const { actionLabel, actionClass } = resolveActionPresentation(rule, timing);
     const conditionsLabel = rule.conditions ? 'Conditions' : 'Reject if';
 
-    const acceptBlock = rule.acceptIf?.length && action === 'REVIEW'
+    const acceptBlock = rule.acceptIf?.length && (action === 'REVIEW' || rule.outcome === 'flag')
       ? buildClinicalOutcomeBlock('Accept if', rule.acceptIf, 'prescribe')
+      : '';
+    const askBlock = rule.askPatient?.length
+      ? buildClinicalOutcomeBlock('Ask / confirm', rule.askPatient, 'prescribe')
       : '';
 
     const body = `
@@ -1048,7 +1197,9 @@
           <span class="edm-advice-rule-label">Action</span>
           <span class="edm-advice-rule-action ${actionClass}">${actionLabel}</span>
         </div>
+        ${buildProtocolBlock(rule)}
         ${buildClinicalOutcomeBlock(conditionsLabel, conditions, 'reject')}
+        ${askBlock}
         ${acceptBlock}`;
 
     return `
@@ -1056,7 +1207,7 @@
         ${buildCardHead({
           icon: getCategoryIcon(rule, mod),
           title: rule.title,
-          tabLabel: getCategoryLabel(rule),
+          tabLabel: getCategoryLabel(rule) || rule.tabLabel || 'Advice',
           mod,
         })}
         ${wrapCardBody(body)}
@@ -1177,6 +1328,9 @@
     }
     if (result.type === 'medications-absolute') {
       return buildMedicationsCard(result.rule, result.match);
+    }
+    if (result.type === 'premature-ejaculation' || result.type === 'erectile-dysfunction') {
+      return buildConditionCard(result.rule, null, ctx);
     }
     const timing = assessTimeSensitivity(result.rule, ctx);
     return buildConditionCard(result.rule, timing, ctx);
@@ -1383,4 +1537,13 @@
   const observer = new MutationObserver(schedule);
   observer.observe(root, { childList: true, subtree: true });
   schedule();
+
+  window.EDM_ADVICE = {
+    matchAdvice,
+    openAdviceModal,
+    showFallbackModal,
+    getCardContext,
+    matchPrematureEjaculation,
+    matchErectileDysfunction,
+  };
 })();

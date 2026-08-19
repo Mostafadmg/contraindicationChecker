@@ -4,14 +4,16 @@
 
 import { scanReferenceFolderHtml } from '../engine/referenceFolderKeywordEngine.js';
 import { extractBmiFromScrHtml } from '../engine/bmiExtractor.js';
+import { loadActiveCondition } from '../conditions/loadActiveCondition.js';
 
 /**
  * @param {string} scrInnerHtml — .scr-print-wrapper innerHTML
  * @param {object} userData — { firstName, lastName, dateOfBirth, gender }
  */
-export function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
+export async function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
+  const { entry, rules } = await loadActiveCondition();
   const wrappedHtml = `<!DOCTYPE html><html><body><div class="scr-print-wrapper">${scrInnerHtml}</div></body></html>`;
-  const referenceFolder = scanReferenceFolderHtml(wrappedHtml);
+  const referenceFolder = scanReferenceFolderHtml(wrappedHtml, rules);
   const bmi = extractBmiFromScrHtml(wrappedHtml);
 
   return {
@@ -22,6 +24,8 @@ export function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
       dob: userData.dateOfBirth || '',
       gender: userData.gender || '',
     },
+    conditionId: entry.id,
+    conditionLabel: entry.label,
     scan: {
       banner: {},
       medications: [],

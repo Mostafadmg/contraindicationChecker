@@ -24,14 +24,19 @@ edm-scr-prescreen/
 │   │   ├── orchestrator.js       # Modern modular NHS pipeline
 │   │   └── …                     # findPatient, scan, patientPage, etc.
 │   │
-│   ├── conditions/               # ★ Prescription condition keyword rules
-│   │   ├── registry.json         # Lists all conditions + file paths
+│   ├── conditions/               # ★ One folder per prescription condition
+│   │   ├── registry.json         # Lists conditions + paths to their files
+│   │   ├── loadActiveCondition.js
 │   │   ├── weight-loss/          # Mounjaro / Wegovy (default)
-│   │   │   ├── rules.json        # Scan rules (R001–R006)
+│   │   │   ├── rules.json
 │   │   │   ├── keyword-groups.json
-│   │   │   └── meta.json         # Human-readable rule guide
+│   │   │   └── meta.json
+│   │   ├── md-rules/             # Human-readable protocol markdown (all conditions)
+│   │   ├── premature-ejaculation/
+│   │   └── hair-loss/
 │   │   ├── period-delay/
-│   │   └── erectile-dysfunction/
+│   │   ├── erectile-dysfunction/
+│   │   └── migraine/
 │   │
 │   ├── config/                   # Selectors + shared config (not keyword rules)
 │   ├── engine/                   # Keyword scan + BMI extractors
@@ -48,7 +53,7 @@ edm-scr-prescreen/
 ## How conditions work
 
 1. Prescriber clicks the **extension icon** → side panel opens.
-2. They select **Weight Loss**, **Period Delay**, or **Erectile Dysfunction**.
+2. They select **Weight Loss**, **Period Delay**, **Erectile Dysfunction**, **Migraine**, **Premature Ejaculation**, or **Hair Loss**.
 3. Selection is saved to `chrome.storage.local` (`edmSelectedCondition`).
 4. When SCR content loads, `compiled/condition-engine.js` fetches the matching `rules.json` and injects it into the keyword scanner.
 
@@ -60,9 +65,10 @@ Each condition folder contains:
 
 | File | Purpose |
 |------|---------|
-| `rules.json` | Keywords the SCR scanner searches for. Same schema as Mounjaro: `id`, `name`, `category`, `keywords[]`, `fail_if_found`, `weight`. |
+| `rules.json` | Keywords the SCR scanner searches for. Same schema as Mounjaro: `id`, `name`, `category`, `keywords[]`, `fail_if_found`, `weight`. PE also uses `outcome` (`reject` / `flag` / `counsel`). Hair loss uses `action` (`REJECT_SERVICE` / `REJECT_FINASTERIDE` / `REJECT_MINOXIDIL` / `FLAG_PRESCRIBER` / `FLAG_CONTINUING`). |
 | `keyword-groups.json` | Optional sub-groups shown in the Keywords reference modal (for large “Other” rules). |
 | `meta.json` | Plain-English guide to what each rule means — for clinicians and developers. |
+| `src/conditions/md-rules/<id>.md` | Markdown protocol / keyword library for that condition. |
 
 See `src/conditions/README.md` for the full editing guide.
 

@@ -2,8 +2,13 @@
  * Results page — reads scanResult from session storage and renders ReferenceFolder-style summary.
  */
 
-import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
 import { buildScanResultFromScrHtml } from '../background/buildScanResult.js';
+import { loadConditionFiles, loadActiveCondition } from '../conditions/loadActiveCondition.js';
+
+/** @type {object|null} */
+let scanData = null;
+/** @type {object[]} */
+let conditionRules = [];
 
 /** @type {object|null} */
 let scanData = null;
@@ -15,7 +20,7 @@ async function init() {
   scanData = data.scanResult;
 
   if (!scanData && data.pendingScrScan?.html) {
-    scanData = buildScanResultFromScrHtml(
+    scanData = await buildScanResultFromScrHtml(
       data.pendingScrScan.html,
       data.pendingScrScan.userData || {}
     );
@@ -25,6 +30,17 @@ async function init() {
 
   if (!scanData) {
     showError('No scan results found. Run an SCR scan from an order page first.');
+    return;
+  }
+
+  try {
+    const loaded = scanData.conditionId
+      ? await loadConditionFiles(scanData.conditionId)
+      : await loadActiveCondition();
+    conditionRules = loaded.rules;
+  } catch (err) {
+    console.error('[edm-scr] Failed to load condition rules:', err);
+    showError('Could not load this condition\'s rules.json. Check src/conditions/registry.json.');
     return;
   }
 
@@ -64,8 +80,8 @@ function renderOverallResult(data) {
       <div>
         <strong>${pass ? 'No keywords detected' : 'Keywords detected in SCR'}</strong>
         <p>${pass
-    ? 'None of the 6 clinical keyword rules (R001–R006) matched the Summary Care Record.'
-    : `${referenceFolder.findings.length} keyword match${referenceFolder.findings.length === 1 ? '' : 'es'} found — review rules below.`}</p>
+    ? `No reject keywords matched the Summary Care Record (${conditionRules.length} rules).`
+    : `${referenceFolder.findings.length} match${referenceFolder.findings.length === 1 ? '' : 'es'} found — review rules below.`}</p>
       </div>
     </div>
   `;
@@ -110,7 +126,8 @@ function renderReferenceFolderRules(scan) {
   }
 
   const findingsByRule = groupFindingsByRule(referenceFolder.findings);
-  container.innerHTML = weightLossRules
+  container.innerHTML = conditionRules
+    .filter((rule) => rule.outcome !== 'none' && rule.match_type !== 'computed')
     .map((rule) => renderRuleCard(rule, findingsByRule[rule.id] || []))
     .join('');
 
@@ -137,8 +154,10 @@ function groupFindingsByRule(findings) {
 
 /** @param {object} rule @param {object[]} hits */
 function renderRuleCard(rule, hits) {
+  const worst = worstOutcome(hits);
   const pass = hits.length === 0;
-  const severity = pass ? 'pass' : 'fail';
+  const severity = pass ? 'pass' : outcomeSeverity(worst);
+  const label = pass ? 'PASS' : String(worst || 'FAIL').toUpperCase();
   const keywords = hits.map((h) => h.keyword).filter(Boolean);
   const uniqueKeywords = [...new Set(keywords)];
 
@@ -147,7 +166,8 @@ function renderRuleCard(rule, hits) {
       .map(
         (h) => `
         <div class="rule-hit" data-search="${escapeHtml(normaliseReferenceFolderSearch(h))}">
-          <p><strong>Keyword:</strong> ${escapeHtml(h.keyword)}${h.actualMatch && h.actualMatch !== h.keyword ? ` → matched "${escapeHtml(h.actualMatch)}"` : ''}</p>
+          <p><strong>Keyword:</strong> ${escapeHtml(h.keyword)}${h.actualMatch && h.actualMatch !== h.keyword ? ` → matched "${escapeHtml(h.actualMatch)}"` : ''}${h.action ? ` · <em>${escapeHtml(h.action)}</em>` : (h.outcome ? ` · <em>${escapeHtml(h.outcome)}</em>` : '')}${h.pathwayEffect && h.pathwayEffect !== 'none' ? ` · pathway: ${escapeHtml(h.pathwayEffect)}` : ''}</p>
+          ${h.counselText ? `<p>${escapeHtml(h.counselText)}</p>` : ''}
           ${h.snippet ? `<div class="finding-card__excerpt">${escapeHtml(h.snippet)}</div>` : ''}
         </div>`
       )
@@ -157,7 +177,7 @@ function renderRuleCard(rule, hits) {
   return `
     <article class="finding-card finding-card--${severity} rule-card ${pass ? 'is-expanded' : ''}" data-search="${escapeHtml([rule.id, rule.name, ...uniqueKeywords].join(' ').toLowerCase())}">
       <div class="finding-card__header" role="button" tabindex="0" aria-expanded="${pass ? 'true' : 'false'}">
-        <span class="severity-pill severity-pill--${severity}">${pass ? 'PASS' : 'FAIL'}</span>
+        <span class="severity-pill severity-pill--${severity}">${label}</span>
         <strong>${escapeHtml(rule.id)} — ${escapeHtml(rule.name)}</strong>
         <span class="category-tag">${escapeHtml(rule.category || '')}</span>
         ${hits.length ? `<span class="hit-count">${hits.length} hit${hits.length === 1 ? '' : 's'}</span>` : ''}
@@ -167,6 +187,22 @@ function renderRuleCard(rule, hits) {
       </div>
     </article>
   `;
+}
+
+function worstOutcome(hits) {
+  const order = { reject: 3, flag: 2, counsel: 1 };
+  let worst = 'flag';
+  for (const h of hits) {
+    const o = h.outcome || 'reject';
+    if ((order[o] || 0) > (order[worst] || 0)) worst = o;
+  }
+  return worst;
+}
+
+function outcomeSeverity(outcome) {
+  if (outcome === 'reject') return 'fail';
+  if (outcome === 'counsel') return 'info';
+  return 'info';
 }
 
 /** @param {object} f */

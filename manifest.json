@@ -4,7 +4,7 @@
 
   "name": "EveryDayMeds SCR Pre-Screen",
 
-  "version": "2.3.6",
+  "version": "2.3.7",
 
   "description": "Automates NHS SCR navigation and presents a clinical pre-screen summary for prescribers.",
 
@@ -16,7 +16,11 @@
 
     "https://portal.spineservices.nhs.uk/*",
 
-    "https://national-care-records-service.nhs.uk/*"
+    "https://national-care-records-service.nhs.uk/*",
+
+    "https://am.nhsidentity.spineservices.nhs.uk/*",
+
+    "https://login.nhsidentity.spineservices.nhs.uk/*"
 
   ],
 

@@ -19,9 +19,10 @@ export const DOM_POLL_INTERVAL_MS = 100;
 export const INJECT_FALLBACK_SCAN_BUTTON = false;
 
 /**
- * Dev override: replace `.scr-cta` href (NHS auth URL) with PORTAL.entryUrl (/find_patient).
+ * When true, rewrite `.scr-cta` href to PORTAL.entryUrl.
+ * Keep false so Rx's baked-in NHS/OIDC URL is preserved (avoids blank CIS2).
  */
-export const OVERRIDE_SCR_CTA_URL = true;
+export const OVERRIDE_SCR_CTA_URL = false;
 
 /** Debounce for EDM order-page SPA only — NHS portal runs steps immediately. */
 export const DEBOUNCE_MS = 100;

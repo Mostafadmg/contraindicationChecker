@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-edm-condition="erectile-dysfunction">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EDM SCR demo — keyword + protocol preview</title>
+    <link rel="stylesheet" href="/compiled/advice/advice-cards.css" />
+    <link rel="stylesheet" href="/demo/demo.css" />
+  </head>
+  <body>
+    <header class="demo-top demo-top--app">
+      <div class="demo-brand">
+        <p class="demo-kicker">EveryDayMeds SCR Pre-Screen</p>
+        <h1 id="demo-title">Keyword &amp; protocol preview</h1>
+        <p id="demo-subtitle" class="demo-lede">Pick a condition, walk rules, click Advice.</p>
+      </div>
+      <div class="demo-condition-switch" aria-label="Condition">
+        <span class="demo-condition-switch__label">Condition</span>
+        <div id="condition-tabs" class="demo-condition-tabs" role="tablist"></div>
+      </div>
+    </header>
+
+    <div class="demo-layout">
+      <aside class="demo-sidebar">
+        <label class="demo-filter">
+          <span>Filter rules</span>
+          <input id="rule-filter" type="search" placeholder="id, name, keyword…" />
+        </label>
+        <div class="demo-outcome-filters" id="outcome-filters">
+          <button type="button" data-outcome="all" class="is-active">All</button>
+          <button type="button" data-outcome="reject">Reject</button>
+          <button type="button" data-outcome="flag">Flag</button>
+          <button type="button" data-outcome="counsel">Counsel</button>
+          <button type="button" data-outcome="none">None</button>
+        </div>
+        <p id="rule-count" class="demo-rule-count"></p>
+        <nav id="rule-nav" class="demo-rule-nav" aria-label="Rules"></nav>
+      </aside>
+
+      <section class="demo-main">
+        <div id="status-banner" class="demo-status" hidden></div>
+        <div id="rule-detail" class="demo-rule-detail">
+          <p class="demo-empty">Loading conditions…</p>
+        </div>
+
+        <div class="demo-scan">
+          <h2>Free-text SCR scan</h2>
+          <p id="scan-help">Paste sample SCR text to hit keywords for the selected condition.</p>
+          <textarea id="scr-text" rows="6" placeholder="Paste SCR text…"></textarea>
+          <div class="demo-scan-actions">
+            <button type="button" id="scan-btn" class="demo-primary">Scan text</button>
+            <button type="button" id="sample-btn" class="demo-secondary">Load sample SCR</button>
+          </div>
+          <div id="scan-results" class="demo-findings" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="root" hidden></div>
+
+    <script defer src="/compiled/advice/rules/medications-absolute.data.js"></script>
+    <script defer src="/compiled/advice/rules/time-sensitive-conditions.data.js"></script>
+    <script defer src="/compiled/advice/rules/time-sensitive.data.js"></script>
+    <script defer src="/compiled/advice/rules/clinical-details.data.js"></script>
+    <script defer src="/compiled/advice/rules/patient-assessment.data.js"></script>
+    <script defer src="/compiled/advice/rules/conditions.data.js"></script>
+    <script defer src="/compiled/advice/rules/premature-ejaculation.data.js"></script>
+    <script defer src="/compiled/advice/rules/erectile-dysfunction.data.js"></script>
+    <script defer src="/compiled/advice/rules/registry.data.js"></script>
+    <script defer src="/compiled/advice/advice-engine.js"></script>
+    <script defer src="/demo/demo-app.js"></script>
+  </body>
+</html>

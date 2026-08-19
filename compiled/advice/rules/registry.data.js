@@ -7,6 +7,8 @@
 window.EDM_ADVICE_REGISTRY = {
   /** First matching rule type wins. */
   matchOrder: [
+    'premature-ejaculation',
+    'erectile-dysfunction',
     'medications-absolute',
     'time-sensitive',
     'clinical-details',

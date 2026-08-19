@@ -1,9 +1,13 @@
 // Configuration — same shape as ReferenceFolder SCR extension
 const SCR_CONFIG = {
+  /**
+   * Open via legacy portal host — starts CIS2 with authenticator choices.
+   * After login NHS redirects to national-care-records-service.nhs.uk.
+   */
   NHS_URL:
-    'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient',
+    'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
   MAIN_APP_HOMEPAGE: 'https://rx.everydaymeds.co.uk',
-  EXTENSION_VERSION: '2.3.6',
+  EXTENSION_VERSION: '2.3.7',
   /** Shown on NHS landing role-confirm page for EveryDayMeds */
   AUTH_TEXT: 'EVERYDAYMEDS',
   AUTH_ORG_CODE: 'FJE59',

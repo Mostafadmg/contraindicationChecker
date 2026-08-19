@@ -15,9 +15,9 @@ const retryTimers = new Map();
 
 /** Runs inside the NHS page (MAIN world). Must be fully self-contained. */
 function GetLandingClickResult(attempt) {
-  const AUTH = 'FJE59';
   const FIND_PATIENT_URL =
     'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/find_patient';
+  const AUTH = 'FJE59';
 
   function isFindPatientReady() {
     return Boolean(
@@ -28,10 +28,17 @@ function GetLandingClickResult(attempt) {
   }
 
   function clickEl(el) {
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const rect = el.getBoundingClientRect();
+    const inView =
+      rect.top >= 0
+      && rect.left >= 0
+      && rect.bottom <= window.innerHeight
+      && rect.right <= window.innerWidth;
+    if (!inView) {
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
     el.focus();
 
-    const rect = el.getBoundingClientRect();
     const opts = {
       bubbles: true,
       cancelable: true,

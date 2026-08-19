@@ -7,6 +7,7 @@ import { EXTRACTORS } from '../config/rules.config.js';
 import { evaluateRules } from '../engine/rulesEngine.js';
 import { scanReferenceFolderHtml } from '../engine/referenceFolderKeywordEngine.js';
 import { extractBmiFromDocument } from '../engine/bmiExtractor.js';
+import { loadActiveCondition } from '../conditions/loadActiveCondition.js';
 import { parseScr, isScrContentPresent } from './scrParser.js';
 import { toast } from '../lib/toast.js';
 
@@ -28,7 +29,8 @@ export async function handleScan() {
   try {
     const html = document.documentElement.innerHTML;
     const parsed = parseScr();
-    const referenceFolder = scanReferenceFolderHtml(html);
+    const { entry, rules } = await loadActiveCondition();
+    const referenceFolder = scanReferenceFolderHtml(html, rules);
     const bmi = extractBmiFromDocument();
     const supplementary = evaluateRules(parsed, { FLAG_RULES: [], EXTRACTORS, COMPUTED: [] });
     const pendingPatient = await getPendingPatient();
@@ -41,6 +43,8 @@ export async function handleScan() {
 
     const scanResult = {
       patient,
+      conditionId: entry.id,
+      conditionLabel: entry.label,
       scan: {
         ...supplementary,
         banner: parsed.banner,

@@ -1,13 +1,9 @@
 /**
- * Clinical rules — ReferenceFolder keyword rules (R001–R006) for SCR pre-screen.
+ * Shared extractors (BMI/height/weight) — not condition-specific.
+ * Keyword rules live in src/conditions/<id>/rules.json and are loaded via loadActiveCondition().
  */
 
-import weightLossRules from '../conditions/weight-loss/rules.json' with { type: 'json' };
-
-/** @deprecated Use REFERENCE_FOLDER_RULES — kept for backward compatibility with rulesEngine. */
 export const FLAG_RULES = [];
-
-export const REFERENCE_FOLDER_RULES = weightLossRules;
 
 export const EXTRACTORS = [
   {

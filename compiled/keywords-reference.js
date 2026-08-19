@@ -58,7 +58,7 @@
     if (!res.ok) throw new Error('Could not load keyword rules');
     const data = await res.json();
     const rules = data
-      .filter((r) => r.fail_if_found !== false)
+      .filter((r) => r.outcome !== 'none')
       .sort((a, b) => {
         const aNum = parseInt(String(a.id).replace(/\D/g, ''), 10) || 0;
         const bNum = parseInt(String(b.id).replace(/\D/g, ''), 10) || 0;
@@ -70,7 +70,17 @@
       const groupedRule = rules.find((rule) => groupedRuleId(rule.id))
         || rules.find((rule) => /-OTHER$/i.test(rule.id))
         || rules.find((rule) => rule.name === 'Other' || rule.name?.includes('Other'));
-      if (groupedRule) groupedRule.keywordGroups = groups;
+      if (groupedRule) {
+        groupedRule.keywordGroups = groups;
+      } else {
+        rules.push({
+          id: 'KEYWORD-GROUPS',
+          name: 'Keyword groups',
+          category: 'condition',
+          keywords: [],
+          keywordGroups: groups,
+        });
+      }
     }
 
     rulesCache = rules;
