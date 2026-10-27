@@ -1,7 +1,8 @@
 {
   "conditionId": "weight-loss",
   "label": "Weight Loss",
-  "products": ["Mounjaro", "Wegovy", "Ozempic", "Orlistat", "Mysimba"],
+  "products": ["Mounjaro", "Wegovy injection", "Wegovy tablets", "Foundayo", "Ozempic", "Orlistat", "Mysimba"],
+  "productKeys": ["mounjaro", "wegovy_inj", "wegovy_tab", "foundayo"],
   "ruleGuide": [
     {
       "id": "R003",
@@ -38,6 +39,90 @@
       "name": "Other",
       "category": "condition",
       "summary": "CKD, cancer, bariatric surgery, cardiovascular, mental health, VTE, pregnancy, and other absolute exclusions. See keyword-groups.json for sub-categories."
+    },
+    {
+      "id": "WL-FDY-AVOID-INHIB",
+      "name": "Ritonavir / cobicistat (Foundayo: avoid)",
+      "category": "medication",
+      "summary": "Strong CYP3A4 + OATP1B inhibitor — Foundayo SmPC: avoid."
+    },
+    {
+      "id": "WL-FDY-AVOID-INDUCER",
+      "name": "Strong CYP3A4 inducer (Foundayo: avoid)",
+      "category": "medication",
+      "summary": "Strong CYP3A4 inducer — Foundayo SmPC: avoid (carbamazepine cut orforglipron exposure by 82%)."
+    },
+    {
+      "id": "WL-FDY-NOT-MANAGEABLE",
+      "name": "Needs adjustment/monitoring we cannot provide (Foundayo)",
+      "category": "medication",
+      "summary": "Foundayo SmPC requires a dose change or monitoring the service cannot provide: simvastatin (halve simvastatin dose), bosentan/efavirenz (monitor and adjust Foundayo), oral topotecan (monitor toxicity)."
+    },
+    {
+      "id": "WL-FDY-ROSUVA-40",
+      "name": "Rosuvastatin 40 mg (Foundayo: reject)",
+      "category": "medication",
+      "summary": "Rosuvastatin above 20 mg — Foundayo SmPC: caution (exposure 1.7-fold)."
+    },
+    {
+      "id": "WL-FDY-ROSUVA",
+      "name": "Rosuvastatin (Foundayo: check dose)",
+      "category": "medication",
+      "summary": "Check the rosuvastatin dose."
+    },
+    {
+      "id": "WL-FDY-CAP9",
+      "name": "Strong CYP3A4 inhibitor (Foundayo max 9 mg)",
+      "category": "medication",
+      "summary": "Strong CYP3A4 inhibitor — Foundayo SmPC: maximum 9 mg."
+    },
+    {
+      "id": "WL-FDY-KETOCONAZOLE",
+      "name": "Ketoconazole (Foundayo: oral only)",
+      "category": "medication",
+      "summary": "Topical ketoconazole (shampoo, cream) has no interaction — ignore."
+    },
+    {
+      "id": "WL-WEGTAB-THYROID",
+      "name": "Thyroid hormone (Wegovy tablets only)",
+      "category": "medication",
+      "summary": "Oral semaglutide raised thyroxine exposure by ~33%; thyroid monitoring needed that the service cannot provide."
+    },
+    {
+      "id": "WL-GLP1-OTHER",
+      "name": "Other GLP-1 receptor agonist",
+      "category": "medication",
+      "summary": "Another GLP-1 RA on the record."
+    },
+    {
+      "id": "WL-NAION-EXTRA",
+      "name": "NAION (additional spellings)",
+      "category": "condition",
+      "summary": "Non-arteritic anterior ischaemic optic neuropathy — reject all products (SOP §9.8)."
+    },
+    {
+      "id": "WL-MEN2-EXTRA",
+      "name": "MEN2 (spaced spelling)",
+      "category": "condition",
+      "summary": "Multiple endocrine neoplasia type 2 — reject all products."
+    },
+    {
+      "id": "WL-OCP-COUNSEL",
+      "name": "Oral contraceptive (counselling)",
+      "category": "medication",
+      "summary": "Oral contraceptive on record."
+    },
+    {
+      "id": "WL-FDY-HEPATIC",
+      "name": "Severe hepatic impairment (Foundayo)",
+      "category": "condition",
+      "summary": "Foundayo SmPC: not recommended in severe hepatic impairment."
+    },
+    {
+      "id": "WL-FDY-HYPOTENSION",
+      "name": "Hypotension / syncope (Foundayo caution)",
+      "category": "condition",
+      "summary": "Foundayo SmPC: hypotension reported, more often with antihypertensives."
     }
   ],
   "editing": {

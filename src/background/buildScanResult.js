@@ -13,7 +13,7 @@ import { loadActiveCondition } from '../conditions/loadActiveCondition.js';
 export async function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
   const { entry, rules } = await loadActiveCondition();
   const wrappedHtml = `<!DOCTYPE html><html><body><div class="scr-print-wrapper">${scrInnerHtml}</div></body></html>`;
-  const referenceFolder = scanReferenceFolderHtml(wrappedHtml, rules);
+  const referenceFolder = scanReferenceFolderHtml(wrappedHtml, rules, { conditionId: entry.id });
   const bmi = extractBmiFromScrHtml(wrappedHtml);
 
   return {
@@ -29,10 +29,13 @@ export async function buildScanResultFromScrHtml(scrInnerHtml, userData = {}) {
     scan: {
       banner: {},
       medications: [],
-      referenceFolder: {
-        overallPass: referenceFolder.overallPass,
-        findings: referenceFolder.findings,
-      },
+        referenceFolder: {
+          overallPass: referenceFolder.overallPass,
+          findings: referenceFolder.findings,
+          ...(referenceFolder.productVerdicts
+            ? { productVerdicts: referenceFolder.productVerdicts }
+            : {}),
+        },
       bmi,
     },
     generatedAt: new Date().toISOString(),

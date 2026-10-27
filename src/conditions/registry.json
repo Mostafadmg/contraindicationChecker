@@ -2,7 +2,7 @@
   {
     "id": "weight-loss",
     "label": "Weight Loss",
-    "description": "Mounjaro, Wegovy, Orlistat, Mysimba and GLP-1 weight-loss contraindications",
+    "description": "Mounjaro, Wegovy injection, Wegovy tablets, Foundayo (EDM-WM-01 v2.3) and GLP-1 contraindications",
     "icon": "⚖️",
     "default": true,
     "rulesFile": "src/conditions/weight-loss/rules.json",

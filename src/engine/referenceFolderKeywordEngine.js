@@ -48,17 +48,11 @@ function isShortAbbreviation(keyword) {
  * @returns {{ index: number, actualMatch: string }[]}
  */
 function findKeywordMatches(text, keyword, options = {}) {
-  const hits = [];
-
   if (keyword.includes('*')) {
-    const re = keywordToRegex(keyword);
-    let match;
-    while ((match = re.exec(text)) !== null) {
-      hits.push({ index: match.index, actualMatch: match[0] });
-    }
-    return hits;
+    return findWildcardMatches(text, keyword);
   }
 
+  const hits = [];
   const lowerText = text.toLowerCase();
   const lowerKeyword = keyword.toLowerCase();
   const useWholeWord = Boolean(options.wholeWord) || isShortAbbreviation(keyword);
@@ -93,6 +87,7 @@ function findKeywordMatches(text, keyword, options = {}) {
 
 /**
  * Prefix / stem matches (word starts with stem).
+ * Filters known false positives (e.g. heart → heartburn).
  * @param {string} text
  * @param {string} stem
  * @returns {{ index: number, actualMatch: string }[]}
@@ -101,17 +96,57 @@ function findStemMatches(text, stem) {
   const hits = [];
   const lowerText = text.toLowerCase();
   const lowerStem = String(stem || '').toLowerCase();
-  if (!lowerStem) return hits;
+  if (!lowerStem || lowerStem.length < 3) return hits;
+
+  const falsePositives = STEM_FALSE_POSITIVES[lowerStem] || [];
   const escaped = lowerStem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Word-start stem: heart → heart / heartfailure; not "sweetheart"
   const re = new RegExp(`(?:^|[^a-z0-9])(${escaped}[a-z0-9]*)`, 'gi');
   let match;
   while ((match = re.exec(lowerText)) !== null) {
-    const token = match[1];
-    const index = lowerText.indexOf(token, match.index);
+    const token = match[1].toLowerCase();
+    if (falsePositives.some((fp) => token === fp || token.startsWith(fp))) continue;
+    const index = lowerText.indexOf(match[1], match.index);
     hits.push({
       index,
-      actualMatch: text.substring(index, index + token.length),
+      actualMatch: text.substring(index, index + match[1].length),
     });
+  }
+  return hits;
+}
+
+/** Stem → matched tokens to ignore */
+const STEM_FALSE_POSITIVES = {
+  heart: ['heartburn', 'heartache', 'hearth', 'heartily', 'heartfelt', 'heartland', 'heartwood'],
+  stroke: ['keystroke', 'brushstroke'],
+  cancer: ['cancelling', 'canceled', 'cancelled'],
+  ulcer: ['ulcerative'],
+  depress: [],
+  alcohol: [],
+  liver: [],
+};
+
+/**
+ * Wildcard keywords (heart*, myocard*) — word-bounded prefix when * is trailing.
+ * @param {string} text
+ * @param {string} keyword
+ * @returns {{ index: number, actualMatch: string }[]}
+ */
+function findWildcardMatches(text, keyword) {
+  const lower = String(keyword || '').toLowerCase().trim();
+  if (!lower.includes('*')) return [];
+
+  // Trailing stem form: "heart*" / "myocard*"
+  if (/^[a-z0-9][a-z0-9\s-]*\*$/i.test(keyword.trim()) && !lower.slice(0, -1).includes('*')) {
+    const stem = lower.replace(/\*$/, '').trim();
+    return findStemMatches(text, stem);
+  }
+
+  const hits = [];
+  const re = keywordToRegex(keyword);
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    hits.push({ index: match.index, actualMatch: match[0] });
   }
   return hits;
 }
@@ -148,26 +183,41 @@ export function ruleOutcome(rule) {
 function actionToOutcome(action) {
   const raw = String(action ?? '');
   const lower = raw.toLowerCase();
+  if (raw === 'CAP_FOUNDAYO_9MG' || raw === 'FLAG_PRESCRIBER') return 'flag';
   if (lower === 'reject' || raw.startsWith('REJECT')) return 'reject';
   if (lower === 'review') return 'flag';
-  if (lower === 'counsel') return 'counsel';
+  if (lower === 'counsel' || raw === 'COUNSEL') return 'counsel';
   if (lower === 'none') return 'none';
   return 'flag';
 }
 
-function pathwayEffect(action) {
+function pathwayEffect(action, conditionId = '') {
   switch (action) {
     case 'REJECT_SERVICE':
-      return 'both';
+      return conditionId === 'weight-loss' ? 'all weight-loss products' : 'both';
     case 'REJECT_FINASTERIDE':
       return 'finasteride';
     case 'REJECT_MINOXIDIL':
       return 'minoxidil';
     case 'REJECT_MINOXIDIL_FOAM':
       return 'foam only';
+    case 'REJECT_FOUNDAYO':
+      return 'Foundayo only';
+    case 'REJECT_WEGOVY_TABLETS':
+      return 'Wegovy tablets only';
+    case 'CAP_FOUNDAYO_9MG':
+      return 'Foundayo max 9 mg';
     default:
       return 'none';
   }
+}
+
+/** R001–R006 keep fail_if_found and no action. Weight loss treats that as reject-all. */
+function legacyWeightLossAction(rule, conditionId) {
+  if (conditionId === 'weight-loss' && rule?.fail_if_found && !rule.action) {
+    return 'REJECT_SERVICE';
+  }
+  return null;
 }
 
 function shouldScanRule(rule) {
@@ -213,22 +263,23 @@ function resolveHlAction(rule, extra = {}, ctx = {}) {
   return action;
 }
 
-function pushFinding(findings, rule, keyword, text, hit, occurrence, extra = {}) {
+function pushFinding(findings, rule, keyword, text, hit, occurrence, extra = {}, conditionId = '') {
   const ctx = classifyContext(rule, text, hit.index);
   if (String(rule.id || '').startsWith('HL-') && ctx.negated && !extra.keepNegated) {
     return;
   }
-  const action = extra.action || resolveHlAction(rule, extra, ctx);
+  let action = extra.action || resolveHlAction(rule, extra, ctx);
+  if (!action) action = legacyWeightLossAction(rule, conditionId);
   const baseOutcome = extra.outcome || (action ? actionToOutcome(action) : ruleOutcome(rule));
   const outcome = extra.outcome || applyContextOutcome(rule, baseOutcome, ctx);
-  findings.push({
+  const finding = {
     ruleId: rule.id,
     ruleName: rule.name,
     category: rule.category,
     protocolRef: rule.protocol_ref || '',
     basis: rule.basis || '',
     action: action || null,
-    pathwayEffect: pathwayEffect(action),
+    pathwayEffect: pathwayEffect(action, conditionId),
     overridePermitted: Boolean(rule.prescriber_override_permitted),
     outcome,
     counselText: rule.counsel_text || '',
@@ -238,14 +289,19 @@ function pushFinding(findings, rule, keyword, text, hit, occurrence, extra = {})
     keyword,
     present: true,
     rationale: extra.rationale
+      || rule.rationale
       || `Found "${keyword}" in clinical record (occurrence ${occurrence})`,
     snippet: extra.snippet || buildSnippet(text, hit.index, hit.actualMatch.length),
     matchIndex: hit.index,
     actualMatch: hit.actualMatch,
-  });
+  };
+  if (Array.isArray(rule.products) && rule.products.length) {
+    finding.products = rule.products.slice();
+  }
+  findings.push(finding);
 }
 
-function scanKeywordRule(text, rule, findings) {
+function scanKeywordRule(text, rule, findings, conditionId = '') {
   const matchMode = String(rule.match || '').toLowerCase();
   // Explicit whole_word (or whole_word_except_stems) → boundary-match every keyword on the rule.
   // Otherwise keep legacy behaviour: whole-word only for short acronyms (≤4, no spaces).
@@ -258,14 +314,14 @@ function scanKeywordRule(text, rule, findings) {
       wholeWord: wholeWordAll || isShortAbbreviation(keyword),
     });
     matches.forEach((hit, i) => {
-      pushFinding(findings, rule, keyword, text, hit, i + 1);
+      pushFinding(findings, rule, keyword, text, hit, i + 1, {}, conditionId);
     });
   }
 
   for (const stem of rule.stem_keywords || []) {
     const matches = findStemMatches(text, stem);
     matches.forEach((hit, i) => {
-      pushFinding(findings, rule, stem, text, hit, i + 1);
+      pushFinding(findings, rule, stem, text, hit, i + 1, {}, conditionId);
     });
   }
 }
@@ -274,7 +330,7 @@ function plausibleBp(sys, dia) {
   return sys > dia && sys >= 60 && sys <= 260 && dia >= 30 && dia <= 160;
 }
 
-function scanRegexRule(text, rule, findings) {
+function scanRegexRule(text, rule, findings, conditionId = '') {
   const patterns = (rule.patterns || []).map((p) => new RegExp(p, 'gi'));
 
   if (rule.id === 'PE-BP-NUMERIC') {
@@ -338,9 +394,10 @@ function scanRegexRule(text, rule, findings) {
         pushFinding(findings, rule, `eGFR ${egfr}`, text, {
           index: match.index,
           actualMatch: match[0],
-        }, 1, { outcome, rationale: reason });
+        }, 1, { outcome, rationale: reason }, conditionId);
       }
     }
+    return;
   }
 
   if (rule.id === 'HL-OBS-BP') {
@@ -413,8 +470,26 @@ function scanRegexRule(text, rule, findings) {
         pushFinding(findings, rule, `${lab.test} ${v}`, text, {
           index: match.index,
           actualMatch: match[0],
-        }, 1, { action, outcome: actionToOutcome(action), rationale: reason, undated: false });
+        }, 1, { action, outcome: actionToOutcome(action), rationale: reason, undated: false }, conditionId);
       }
+    }
+    return;
+  }
+
+  let occurrence = 0;
+  for (const re of patterns) {
+    re.lastIndex = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      if (!match[0]) {
+        re.lastIndex += 1;
+        continue;
+      }
+      occurrence += 1;
+      pushFinding(findings, rule, match[0], text, {
+        index: match.index,
+        actualMatch: match[0],
+      }, occurrence, {}, conditionId);
     }
   }
 }
@@ -459,35 +534,102 @@ function applyPePostRules(findings) {
   return findings;
 }
 
+const WEIGHT_LOSS_PRODUCTS = ['mounjaro', 'wegovy_inj', 'wegovy_tab', 'foundayo'];
+
+const VERDICT_RANK = { pass: 0, review: 1, cap_9mg: 2, reject: 3 };
+
+function raiseProductVerdict(verdicts, product, next) {
+  if (!Object.prototype.hasOwnProperty.call(verdicts, product)) return;
+  if ((VERDICT_RANK[next] || 0) > (VERDICT_RANK[verdicts[product]] || 0)) {
+    verdicts[product] = next;
+  }
+}
+
+function productsForFinding(finding) {
+  if (Array.isArray(finding.products) && finding.products.length) return finding.products;
+  return WEIGHT_LOSS_PRODUCTS;
+}
+
+/**
+ * Per-product verdict. Precedence: reject > cap_9mg > review > pass.
+ * @param {object[]} findings
+ */
+function computeWeightLossProductVerdicts(findings) {
+  const verdicts = {
+    mounjaro: 'pass',
+    wegovy_inj: 'pass',
+    wegovy_tab: 'pass',
+    foundayo: 'pass',
+  };
+
+  for (const finding of findings) {
+    const action = finding.action;
+    if (action === 'COUNSEL' || finding.outcome === 'counsel') continue;
+
+    if (action === 'CAP_FOUNDAYO_9MG') {
+      raiseProductVerdict(verdicts, 'foundayo', 'cap_9mg');
+      continue;
+    }
+
+    if (finding.outcome === 'reject') {
+      const targets = action === 'REJECT_FOUNDAYO'
+        ? ['foundayo']
+        : action === 'REJECT_WEGOVY_TABLETS'
+          ? ['wegovy_tab']
+          : WEIGHT_LOSS_PRODUCTS;
+      for (const product of targets) raiseProductVerdict(verdicts, product, 'reject');
+      continue;
+    }
+
+    if (action === 'FLAG_PRESCRIBER' || finding.outcome === 'flag') {
+      for (const product of productsForFinding(finding)) {
+        raiseProductVerdict(verdicts, product, 'review');
+      }
+    }
+  }
+
+  return verdicts;
+}
+
 /**
  * Scan flattened SCR text against a condition's rules.json.
  * @param {string} text
  * @param {object[]} rules
- * @returns {{ overallPass: boolean, findings: object[] }}
+ * @param {{ conditionId?: string }|string} [options]
+ * @returns {{ overallPass: boolean, findings: object[], productVerdicts?: object }}
  */
-export function scanReferenceFolderKeywords(text, rules) {
+export function scanReferenceFolderKeywords(text, rules, options = {}) {
   if (!Array.isArray(rules) || !rules.length) {
     throw new Error('scanReferenceFolderKeywords requires a condition rules.json array');
   }
+  const conditionId = typeof options === 'string' ? options : (options?.conditionId || '');
   let findings = [];
 
   for (const rule of rules) {
     if (!shouldScanRule(rule)) continue;
     if (rule.match_type === 'regex') {
-      scanRegexRule(text, rule, findings);
+      scanRegexRule(text, rule, findings, conditionId);
       continue;
     }
-    scanKeywordRule(text, rule, findings);
+    scanKeywordRule(text, rule, findings, conditionId);
   }
 
   findings = applyPePostRules(findings);
   findings = applyHlPostRules(findings, text, rules);
   findings = findings.filter((f) => f.outcome !== 'none');
 
+  const productVerdicts = conditionId === 'weight-loss'
+    ? computeWeightLossProductVerdicts(findings)
+    : null;
   const rejects = findings.filter((f) => f.outcome === 'reject');
+  const overallPass = productVerdicts
+    ? Object.values(productVerdicts).some((verdict) => verdict !== 'reject')
+    : rejects.length === 0;
+
   return {
-    overallPass: rejects.length === 0,
+    overallPass,
     findings,
+    ...(productVerdicts ? { productVerdicts } : {}),
   };
 }
 
@@ -495,10 +637,11 @@ export function scanReferenceFolderKeywords(text, rules) {
  * Scan raw SCR HTML (primary entry point).
  * @param {string} html
  * @param {object[]} rules
- * @returns {{ overallPass: boolean, findings: object[], flattenedText: string }}
+ * @param {{ conditionId?: string }|string} [options]
+ * @returns {{ overallPass: boolean, findings: object[], flattenedText: string, productVerdicts?: object }}
  */
-export function scanReferenceFolderHtml(html, rules) {
+export function scanReferenceFolderHtml(html, rules, options = {}) {
   const flattenedText = flattenScrHtml(html);
-  const result = scanReferenceFolderKeywords(flattenedText, rules);
+  const result = scanReferenceFolderKeywords(flattenedText, rules, options);
   return { ...result, flattenedText };
 }

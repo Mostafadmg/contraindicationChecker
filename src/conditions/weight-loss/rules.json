@@ -145,7 +145,11 @@
       "Forxiga",
       "canagliflozin",
       "Invokana",
-      "Trajenta"
+      "Trajenta",
+      "nateglinide",
+      "Starlix",
+      "saxagliptin",
+      "Onglyza"
     ],
     "fail_if_found": true,
     "weight": 1
@@ -159,10 +163,15 @@
       "Bulimia",
       "Eating disorder",
       "Binge",
-      "Avoidant restrictive food intake disorder"
+      "Avoidant restrictive food intake disorder",
+      "binge eating"
     ],
     "fail_if_found": true,
-    "weight": 1
+    "weight": 1,
+    "stem_keywords": [
+      "anorexi",
+      "bulimi"
+    ]
   },
   {
     "id": "R001",
@@ -180,10 +189,28 @@
       "calculi",
       "Bile acid malabsorption",
       "Hepatic fibrosis",
-      "Hepatitis"
+      "Hepatitis",
+      "gall bladder",
+      "bile duct",
+      "liver problem",
+      "liver disease",
+      "liver condition",
+      "abnormal LFT",
+      "deranged LFT"
     ],
     "fail_if_found": true,
-    "weight": 1
+    "weight": 1,
+    "stem_keywords": [
+      "cholecyst",
+      "gallbladder",
+      "gallstone",
+      "biliar",
+      "liver",
+      "hepatic",
+      "cirrhos",
+      "hepatit",
+      "jaundic"
+    ]
   },
   {
     "id": "R004",
@@ -346,9 +373,219 @@
       "Type 1 diabetes",
       "Inflammatory Bowel Disease",
       "Cholangitis",
-      "Hypercalcaemia"
+      "Hypercalcaemia",
+      "low mood",
+      "mental health",
+      "psychiatric",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD",
+      "blood clot",
+      "clot on lung",
+      "deep vein",
+      "tumour",
+      "tumor",
+      "kidney problem",
+      "kidney disease",
+      "kidney condition",
+      "renal problem",
+      "expecting",
+      "antenatal"
     ],
     "fail_if_found": true,
+    "weight": 1,
+    "stem_keywords": [
+      "depress",
+      "suicid",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania",
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem",
+      "thrombos",
+      "embolis",
+      "thrombophil",
+      "carcinom",
+      "malignan",
+      "metastat",
+      "neoplasm",
+      "kidney",
+      "renal",
+      "nephropath",
+      "dialysis",
+      "pregnan",
+      "gestation",
+      "trimester"
+    ]
+  },
+  {
+    "id": "WL-FDY-AVOID-INHIB",
+    "name": "Ritonavir / cobicistat (Foundayo: avoid)",
+    "category": "medication",
+    "action": "REJECT_FOUNDAYO",
+    "products": ["foundayo"],
+    "rationale": "Strong CYP3A4 + OATP1B inhibitor — Foundayo SmPC: avoid. Mounjaro, Wegovy injection and Wegovy tablets not affected. Paxlovid is a 5-day course: if finished, Foundayo may proceed after the course ends (SOP §7.11, §9.8).",
+    "keywords": ["ritonavir", "Norvir", "Kaletra", "lopinavir", "Paxlovid", "nirmatrelvir", "cobicistat", "Tybost", "Genvoya", "Stribild", "Symtuza", "Rezolsta", "Evotaz"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-AVOID-INDUCER",
+    "name": "Strong CYP3A4 inducer (Foundayo: avoid)",
+    "category": "medication",
+    "action": "REJECT_FOUNDAYO",
+    "products": ["foundayo"],
+    "rationale": "Strong CYP3A4 inducer — Foundayo SmPC: avoid (carbamazepine cut orforglipron exposure by 82%). Applies if current or stopped less than 2 weeks ago — check the last issue date. Other three products not affected (SOP §7.11, §9.8).",
+    "keywords": ["rifampicin", "rifampin", "Rifadin", "Rimactane", "Rifinah", "Rifater", "Rimstar", "St John's wort", "St Johns wort", "St John’s wort", "St. John's wort", "Hypericum", "primidone", "Mysoline"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-NOT-MANAGEABLE",
+    "name": "Needs adjustment/monitoring we cannot provide (Foundayo)",
+    "category": "medication",
+    "action": "REJECT_FOUNDAYO",
+    "products": ["foundayo"],
+    "rationale": "Foundayo SmPC requires a dose change or monitoring the service cannot provide: simvastatin (halve simvastatin dose), bosentan/efavirenz (monitor and adjust Foundayo), oral topotecan (monitor toxicity). Offer an injection where suitable (SOP §7.11, §9.8).",
+    "keywords": ["simvastatin", "Zocor", "Inegy", "bosentan", "Tracleer", "Stayveer", "efavirenz", "Sustiva", "Atripla", "topotecan", "Hycamtin"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-ROSUVA-40",
+    "name": "Rosuvastatin 40 mg (Foundayo: reject)",
+    "category": "medication",
+    "match_type": "regex",
+    "action": "REJECT_FOUNDAYO",
+    "products": ["foundayo"],
+    "rationale": "Rosuvastatin above 20 mg — Foundayo SmPC: caution (exposure 1.7-fold). Service rule: reject Foundayo at 40 mg (myopathy risk we cannot monitor). Other products not affected.",
+    "patterns": ["(rosuvastatin|crestor)[^0-9]{0,25}40\\s*mg"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-ROSUVA",
+    "name": "Rosuvastatin (Foundayo: check dose)",
+    "category": "medication",
+    "action": "FLAG_PRESCRIBER",
+    "products": ["foundayo"],
+    "rationale": "Check the rosuvastatin dose. Up to 20 mg: no action for Foundayo. 40 mg: Foundayo not offered (SOP §9.8).",
+    "keywords": ["rosuvastatin", "Crestor"],
+    "fail_if_found": false,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-CAP9",
+    "name": "Strong CYP3A4 inhibitor (Foundayo max 9 mg)",
+    "category": "medication",
+    "action": "CAP_FOUNDAYO_9MG",
+    "products": ["foundayo"],
+    "rationale": "Strong CYP3A4 inhibitor — Foundayo SmPC: maximum 9 mg. Usually a short course: hold the order until the course ends and contact the patient (Macro 46). Not a rejection. Other products not affected.",
+    "keywords": ["clarithromycin", "Klaricid", "itraconazole", "Sporanox", "posaconazole", "Noxafil", "voriconazole", "Vfend"],
+    "fail_if_found": false,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-KETOCONAZOLE",
+    "name": "Ketoconazole (Foundayo: oral only)",
+    "category": "medication",
+    "action": "FLAG_PRESCRIBER",
+    "products": ["foundayo"],
+    "rationale": "Topical ketoconazole (shampoo, cream) has no interaction — ignore. Oral ketoconazole: Foundayo max 9 mg (SOP §7.11).",
+    "keywords": ["ketoconazole"],
+    "fail_if_found": false,
+    "weight": 1
+  },
+  {
+    "id": "WL-WEGTAB-THYROID",
+    "name": "Thyroid hormone (Wegovy tablets only)",
+    "category": "medication",
+    "action": "REJECT_WEGOVY_TABLETS",
+    "products": ["wegovy_tab"],
+    "rationale": "Oral semaglutide raised thyroxine exposure by ~33%; thyroid monitoring needed that the service cannot provide. Wegovy tablets not offered. Mounjaro, Wegovy injection and Foundayo are not affected (SOP §7.10, §9.8).",
+    "keywords": ["levothyroxine", "liothyronine", "Eltroxin", "Evotrox", "Cytomel", "thyroxine sodium"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-GLP1-OTHER",
+    "name": "Other GLP-1 receptor agonist",
+    "category": "medication",
+    "action": "FLAG_PRESCRIBER",
+    "products": ["mounjaro", "wegovy_inj", "wegovy_tab", "foundayo"],
+    "rationale": "Another GLP-1 RA on the record. If currently prescribed (NHS or elsewhere), do not supply concurrently — hold and clarify that it has stopped (SOP §6.5). Never combine Foundayo with another GLP-1 RA.",
+    "keywords": ["orforglipron", "Foundayo", "Saxenda", "Victoza", "dulaglutide", "Trulicity", "exenatide", "Byetta", "Bydureon", "lixisenatide", "Lyxumia", "Xultophy", "Suliqua"],
+    "fail_if_found": false,
+    "weight": 1
+  },
+  {
+    "id": "WL-NAION-EXTRA",
+    "name": "NAION (additional spellings)",
+    "category": "condition",
+    "action": "REJECT_SERVICE",
+    "products": ["mounjaro", "wegovy_inj", "wegovy_tab", "foundayo"],
+    "rationale": "Non-arteritic anterior ischaemic optic neuropathy — reject all products (SOP §9.8). Adds the acronym and US spelling not covered by R005.",
+    "keywords": ["NAION", "ischemic optic neuropathy"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-MEN2-EXTRA",
+    "name": "MEN2 (spaced spelling)",
+    "category": "condition",
+    "action": "REJECT_SERVICE",
+    "products": ["mounjaro", "wegovy_inj", "wegovy_tab", "foundayo"],
+    "match": "whole_word",
+    "rationale": "Multiple endocrine neoplasia type 2 — reject all products. Adds the spaced form not caught by R005 'MEN2'. Family history downgrades to flag automatically — check per SOP (personal or family history excludes).",
+    "keywords": ["MEN 2", "MEN 2A", "MEN 2B"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-OCP-COUNSEL",
+    "name": "Oral contraceptive (counselling)",
+    "category": "medication",
+    "action": "COUNSEL",
+    "products": ["mounjaro", "foundayo"],
+    "rationale": "Oral contraceptive on record. Mounjaro and Foundayo can reduce oral contraceptive efficacy — counsel: switch to a non-oral method or add condoms for 30 days after starting and after each dose increase (Foundayo: Macro 45). Not a rejection.",
+    "keywords": ["combined oral contraceptive", "progestogen-only pill", "progestogen only pill", "ethinylestradiol", "desogestrel", "drospirenone", "Microgynon", "Rigevidon", "Levest", "Ovranette", "Cilest", "Cilique", "Lizinna", "Marvelon", "Gedarel", "Femodette", "Millinette", "Logynon", "TriRegol", "Zoely", "Qlaira", "Cerazette", "Cerelle", "Feanolla", "Zelleta", "Desomono", "Noriday", "Norgeston", "Slynd", "Lovima"],
+    "fail_if_found": false,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-HEPATIC",
+    "name": "Severe hepatic impairment (Foundayo)",
+    "category": "condition",
+    "action": "REJECT_FOUNDAYO",
+    "products": ["foundayo"],
+    "rationale": "Foundayo SmPC: not recommended in severe hepatic impairment. Injections: prescriber review. (Cirrhosis / end-stage liver disease are already reject-all via R005.)",
+    "keywords": ["liver failure", "hepatic failure", "severe hepatic impairment", "decompensated liver", "hepatic encephalopathy"],
+    "fail_if_found": true,
+    "weight": 1
+  },
+  {
+    "id": "WL-FDY-HYPOTENSION",
+    "name": "Hypotension / syncope (Foundayo caution)",
+    "category": "condition",
+    "action": "FLAG_PRESCRIBER",
+    "products": ["foundayo"],
+    "rationale": "Foundayo SmPC: hypotension reported, more often with antihypertensives. Escalate before supplying Foundayo (SOP §8.2). Not relevant to the other products.",
+    "keywords": ["hypotension", "postural hypotension", "orthostatic hypotension", "syncope", "vasovagal"],
+    "fail_if_found": false,
     "weight": 1
   }
 ]
