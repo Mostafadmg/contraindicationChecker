@@ -4,7 +4,8 @@
   "private": true,
   "description": "EveryDayMeds SCR Pre-Screen Chrome extension",
   "scripts": {
-    "dev": "web-ext run --target chromium --source-dir . --keep-profile-changes"
+    "dev": "web-ext run --target chromium --source-dir . --keep-profile-changes",
+    "demo": "python -m http.server 5190"
   },
   "devDependencies": {
     "web-ext": "^8.2.0"

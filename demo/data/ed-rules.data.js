@@ -41,8 +41,7 @@ window.EDM_ED_RULES = [
     "prescriber_note": "Absolute. Identical exclusion in all four SmPCs. Check the allergy free-text for excipients too — lactose appears in the sildenafil and tadalafil film coatings.",
     "patient_message": "Our records suggest you may have had a reaction to a medicine of this type. We can't supply it safely without your GP reviewing this first.",
     "outcome": "reject",
-    "protocol_ref": "5 — Allergy / hypersensitivity; Step 5",
-    "match": "whole_word"
+    "protocol_ref": "5 — Allergy / hypersensitivity; Step 5"
   },
   {
     "id": "ED-CV-ISCHAEMIC",
@@ -89,7 +88,17 @@ window.EDM_ED_RULES = [
       "coronary angiogram",
       "cardiac arrest",
       "myocardial ischaemia",
-      "myocardial ischemia"
+      "myocardial ischemia",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD"
     ],
     "fail_if_found": true,
     "weight": 1,
@@ -97,7 +106,16 @@ window.EDM_ED_RULES = [
     "patient_message": "Because of a heart condition in your records, this treatment needs to be assessed in person. Please speak to your GP.",
     "outcome": "reject",
     "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6",
-    "match": "whole_word"
+    "match": "whole_word_except_stems",
+    "stem_keywords": [
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem"
+    ]
   },
   {
     "id": "ED-CV-FAILURE-STRUCTURAL",
@@ -138,14 +156,32 @@ window.EDM_ED_RULES = [
       "heart valve",
       "prosthetic valve",
       "TAVI",
-      "multiple system atrophy"
+      "multiple system atrophy",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Left ventricular outflow obstruction (aortic stenosis, HOCM) and multiple system atrophy are named in the sildenafil and avanafil SmPCs as groups with increased susceptibility to vasodilators — these are the structural hits that matter most, not the historic valve murmur.",
     "outcome": "reject",
     "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem"
+    ]
   },
   {
     "id": "ED-CV-CEREBRO",
@@ -172,14 +208,21 @@ window.EDM_ED_RULES = [
       "mini stroke",
       "amaurosis fugax",
       "carotid endarterectomy",
-      "carotid stenosis"
+      "carotid stenosis",
+      "brain attack",
+      "cerebral event"
     ],
     "fail_if_found": true,
     "weight": 1,
-    "match": "whole_word",
+    "match": "whole_word_except_stems",
     "prescriber_note": "TIA and CVA MUST be whole-word matched. Substring matching on TIA produces hits on initiate, tibial, inertia, essential and differentiation, and will bury real hits in noise.",
     "outcome": "reject",
-    "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6"
+    "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6",
+    "stem_keywords": [
+      "cerebrovasc",
+      "cerebr",
+      "stroke"
+    ]
   },
   {
     "id": "ED-CV-ARRHYTHMIA-QT",
@@ -225,14 +268,40 @@ window.EDM_ED_RULES = [
       "low potassium",
       "potassium replacement",
       "Sando-K",
-      "potassium chloride"
+      "potassium chloride",
+      "irregular pulse",
+      "irregular heart",
+      "palpitation",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD"
     ],
     "fail_if_found": true,
     "weight": 1,
-    "match": "whole_word",
+    "match": "whole_word_except_stems",
     "prescriber_note": "This rule is the SCR-side cover for the gap in Step 6, which asks about arrhythmia but not about congenital long QT or hypokalaemia. Vardenafil's SmPC documents dose-dependent QTc prolongation, so a man with congenital LQTS and no antiarrhythmic passes the whole online consultation. Until Step 6 is fixed, this rule is the only thing catching him. 'AF' whole-word only.",
     "outcome": "reject",
-    "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6"
+    "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 6",
+    "stem_keywords": [
+      "arrhythmi",
+      "fibrillat",
+      "tachycard",
+      "bradycard",
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem"
+    ]
   },
   {
     "id": "ED-CV-BP",
@@ -260,14 +329,22 @@ window.EDM_ED_RULES = [
       "orthostatic hypotension",
       "syncope",
       "collapse",
-      "vasovagal"
+      "vasovagal",
+      "raised BP",
+      "high BP",
+      "low BP",
+      "blood pressure problem"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Where the SCR carries an actual BP reading, use the numbers, not the label: reject at 160/90 or higher, or below 90/50, and record which. Note that 160/90 is a SERVICE-LEVEL threshold — the only numerically defined SmPC figure in the class is avanafil's contraindication above 170/100. A coded diagnosis of hypertension without a recent reading is a review, not an automatic reject, unless an antihypertensive also appears (ED-MED-BP).",
     "outcome": "reject",
     "protocol_ref": "5 — Cardiac and cardiovascular conditions; Step 4",
-    "match": "whole_word"
+    "stem_keywords": [
+      "hypertens",
+      "hypotens",
+      "orthostatic"
+    ]
   },
   {
     "id": "ED-CV-PAH",
@@ -298,14 +375,32 @@ window.EDM_ED_RULES = [
       "epoprostenol",
       "iloprost",
       "treprostinil",
-      "Adcirca"
+      "Adcirca",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Not in the current protocol and it should be. A man on Revatio or Adcirca is already taking a PDE5 inhibitor at a different licensed dose for a different indication — supplying a second is a duplicate, and riociguat is an absolute contraindication in all four SmPCs. Flag this to the Clinical Lead as a Section 5 addition.",
     "outcome": "reject",
     "protocol_ref": "5 — Cardiac; and Medications not suitable (riociguat)",
-    "match": "whole_word"
+    "stem_keywords": [
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem"
+    ]
   },
   {
     "id": "ED-EYE-NAION",
@@ -329,14 +424,20 @@ window.EDM_ED_RULES = [
       "optic neuropathy",
       "sudden vision loss",
       "sudden visual loss",
-      "sudden loss of vision"
+      "sudden loss of vision",
+      "raised eye pressure",
+      "raised IOP",
+      "eye pressure"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Contraindicated in all four SmPCs. The current tadalafil label goes further and notes that observational data suggest an increased risk of acute NAION in men with ED after PDE5 inhibitor exposure generally — relevant when counselling anyone with vascular risk factors, not only prior cases.",
     "outcome": "reject",
     "protocol_ref": "5 — Eye conditions; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "glaucoma",
+      "intraocular"
+    ]
   },
   {
     "id": "ED-EYE-RETINAL",
@@ -377,8 +478,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "The SmPC contraindication for sildenafil, vardenafil and avanafil covers hereditary degenerative retinal disorders as a class, not retinitis pigmentosa specifically — the mechanism is retinal PDE6 abnormality, which several of these share. Tadalafil does not list it. Your Step 6 question was widened to match this in v2; this rule mirrors it.",
     "outcome": "reject",
-    "protocol_ref": "5 — Eye conditions; Step 6",
-    "match": "whole_word"
+    "protocol_ref": "5 — Eye conditions; Step 6"
   },
   {
     "id": "ED-LIVER",
@@ -430,14 +530,24 @@ window.EDM_ED_RULES = [
       "hepatic encephalopathy",
       "liver transplant",
       "deranged LFTs",
-      "abnormal liver function"
+      "abnormal liver function",
+      "liver problem",
+      "liver condition",
+      "abnormal LFT",
+      "deranged LFT"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Correct SmPC position, which the protocol's rationale cell currently misstates: severe (Child-Pugh C) is contraindicated for sildenafil and avanafil; vardenafil has not been studied and is not recommended; tadalafil permits it after an individual benefit/risk evaluation. Mild-to-moderate is a dose reduction across all four. The service excludes every degree because severity can't be graded remotely and the correct cap differs by product.",
     "outcome": "reject",
     "protocol_ref": "5 — Hepatic impairment; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "liver",
+      "hepatic",
+      "cirrhos",
+      "hepatit",
+      "jaundic"
+    ]
   },
   {
     "id": "ED-RENAL",
@@ -483,14 +593,22 @@ window.EDM_ED_RULES = [
       "reduced eGFR",
       "low eGFR",
       "raised creatinine",
-      "creatinine clearance"
+      "creatinine clearance",
+      "kidney problem",
+      "kidney condition",
+      "renal problem"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "Correct SmPC position, which the protocol's rationale cell currently overstates: severe renal impairment (CrCl under 30) is contraindicated for avanafil ONLY. Sildenafil suggests 25 mg, tadalafil caps at 10 mg on demand with the daily regimen not recommended, vardenafil suggests a 5 mg start. Vardenafil is separately not recommended in dialysis. Where the SCR carries an eGFR, use the number.",
     "outcome": "reject",
     "protocol_ref": "5 — Renal impairment; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "kidney",
+      "renal",
+      "nephropath",
+      "dialysis"
+    ]
   },
   {
     "id": "ED-PRIAPISM",
@@ -532,8 +650,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Prior priapism is an absolute exclusion on recurrence risk. The haematological conditions are SmPC cautions rather than contraindications and are excluded here as service policy — note that in the decline reason, because a man with sickle cell trait (as opposed to disease) is a materially different risk and may reasonably challenge it.",
     "outcome": "reject",
-    "protocol_ref": "5 — Priapism history and blood conditions; Step 6",
-    "match": "whole_word"
+    "protocol_ref": "5 — Priapism history and blood conditions; Step 6"
   },
   {
     "id": "ED-BLEEDING",
@@ -557,14 +674,21 @@ window.EDM_ED_RULES = [
       "thrombocytopenia",
       "platelet disorder",
       "factor VIII deficiency",
-      "factor IX deficiency"
+      "factor IX deficiency",
+      "bleeding problem",
+      "clotting problem"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "SmPC position across the class is that PDE5 inhibitors should be given to these patients only after a careful benefit-risk assessment — a caution, not a contraindication. Excluded here as service policy.",
     "outcome": "reject",
     "protocol_ref": "5 — Priapism history and blood conditions; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "haemophil",
+      "hemophil",
+      "coagulopath",
+      "thrombocytopen"
+    ]
   },
   {
     "id": "ED-ULCER",
@@ -591,14 +715,21 @@ window.EDM_ED_RULES = [
       "melaena",
       "Helicobacter",
       "H pylori",
-      "gastric erosion"
+      "gastric erosion",
+      "gastric problem"
     ],
     "fail_if_found": false,
     "weight": 1,
     "prescriber_note": "REVIEW, not auto-reject — this is the one condition rule where the date matters and a keyword can't read it. Step 6 was corrected in v2 to a 12-month window ('active now, or active or treated in the last 12 months'). An eradication episode from 2004 is not an exclusion. Check the date on the SCR entry, then reject or proceed accordingly. Update Section 5's own wording to the same 12-month window — it still reads 'current or recent active', which is undefined.",
     "outcome": "flag",
     "protocol_ref": "5 — Stomach ulcers; Step 6",
-    "match": "whole_word"
+    "stem_keywords": [
+      "ulcer",
+      "haematemes",
+      "hematemes",
+      "melaena",
+      "melena"
+    ]
   },
   {
     "id": "ED-PENILE",
@@ -629,8 +760,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "SmPC caution, service-level exclusion. Refer to urology.",
     "outcome": "reject",
-    "protocol_ref": "5 — Penile deformity; Step 6",
-    "match": "whole_word"
+    "protocol_ref": "5 — Penile deformity; Step 6"
   },
   {
     "id": "ED-GALACTOSE",
@@ -657,8 +787,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Excipient-specific. Sildenafil and tadalafil film coatings contain lactose; check the exact product being supplied, as not every brand or strength does. Ordinary lactose intolerance is NOT this — these are rare hereditary conditions.",
     "outcome": "reject",
-    "protocol_ref": "5 — Galactose intolerance; Step 6",
-    "match": "whole_word"
+    "protocol_ref": "5 — Galactose intolerance; Step 6"
   },
   {
     "id": "ED-DIABETES",
@@ -685,7 +814,9 @@ window.EDM_ED_RULES = [
       "diabetic neuropathy",
       "diabetic retinopathy",
       "prediabetes",
-      "impaired glucose tolerance"
+      "impaired glucose tolerance",
+      "sugar diabetes",
+      "high sugar"
     ],
     "fail_if_found": false,
     "weight": 0,
@@ -694,7 +825,12 @@ window.EDM_ED_RULES = [
     "patient_message": null,
     "outcome": "counsel",
     "protocol_ref": "6 — Expected side effects and counselling",
-    "match": "whole_word"
+    "stem_keywords": [
+      "diabet",
+      "hyperglycaem",
+      "hyperglycem",
+      "HbA1c"
+    ]
   },
   {
     "id": "ED-MH-UNSTABLE",
@@ -734,13 +870,21 @@ window.EDM_ED_RULES = [
       "CMHT",
       "psychiatric admission",
       "self harm",
-      "suicid"
+      "suicid",
+      "mental health",
+      "psychiatric"
     ],
     "fail_if_found": false,
     "weight": 1,
     "match": "whole_word_except_stems",
     "stem_keywords": [
-      "suicid"
+      "suicid",
+      "depress",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania"
     ],
     "changed_from_v1": "Was fail_if_found: true. Changed because protocol v2 narrowed Section 5 to unstable or unassessed conditions only — stable, assessed or treated conditions no longer exclude.",
     "prescriber_note": "REVIEW, never auto-reject. A stable, GP-assessed, treated condition does not exclude. What you are looking for is instability or absence of assessment: a recent crisis contact, a psychiatric admission, a very recent diagnosis with no follow-up, or a new antidepressant start. Roughly one man in six has a history of depression and depression is itself one of the commonest causes of the ED being presented — declining on the diagnosis alone would exclude a large share of the population you exist to treat. Handle any self-harm or suicidality hit with care and route it to the prescriber directly rather than into an automated decline message.",
@@ -799,8 +943,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Nitrites (poppers) are the only SmPC-level item here and they are absolute — additive vasodilation with a real risk of life-threatening hypotension. Everything else is service policy. Note that 'ketamine' and 'methadone' also appear as prescribed medicines; scope this rule to diagnosis and encounter text, not the repeat list, or you will decline a patient on prescribed methadone under a recreational-drug heading.",
     "outcome": "reject",
-    "protocol_ref": "5 — Recreational drug or heavy alcohol use",
-    "match": "whole_word"
+    "protocol_ref": "5 — Recreational drug or heavy alcohol use"
   },
   {
     "id": "ED-ALCOHOL",
@@ -835,14 +978,19 @@ window.EDM_ED_RULES = [
       "Antabuse",
       "Campral",
       "alcoholic liver disease",
-      "alcoholic hepatitis"
+      "alcoholic hepatitis",
+      "heavy drinker",
+      "alcohol problem",
+      "drinks heavily"
     ],
     "fail_if_found": true,
     "weight": 1,
     "prescriber_note": "This rule is currently the ONLY working screen for heavy alcohol use. Section 5 and Section 7 both list it as a rejection, but the online consultation asks only the compound question 'Do you smoke or drink alcohol?' with both answers eligible — so a man drinking 60 units a week and a man having an occasional pint return the same answer and both proceed. Until Step 3 is split and quantified, every heavy-drinking decline depends on this SCR rule firing. Where the SCR carries an AUDIT-C or a units-per-week figure, use it: 35+ units a week rejects, 15–35 counsels.",
     "outcome": "reject",
     "protocol_ref": "5 — Recreational drug or heavy alcohol use",
-    "match": "whole_word"
+    "stem_keywords": [
+      "alcohol"
+    ]
   },
   {
     "id": "ED-MED-NITRATE",
@@ -892,7 +1040,8 @@ window.EDM_ED_RULES = [
       "amyl nitrite",
       "butyl nitrite",
       "poppers",
-      "recreational nitrite"
+      "recreational nitrite",
+      "angina spray"
     ],
     "fail_if_found": true,
     "weight": 1,
@@ -902,7 +1051,11 @@ window.EDM_ED_RULES = [
     "prescriber_note": "Corlanor was removed — it is a brand of ivabradine, a funny-current inhibitor, not a nitrate or NO donor, and it carries no PDE5 contraindication. Leaving it in generates a false decline on a rationale that cannot be defended. This is the one rule where a 'discontinued' status must NOT downgrade the action: patients restart GTN, and a spray sitting in a drawer is the classic fatal combination.",
     "outcome": "reject",
     "protocol_ref": "5 — Medications not suitable; 7",
-    "match": "whole_word"
+    "stem_keywords": [
+      "nitrate",
+      "nitroglycer",
+      "glyceryl trinitrate"
+    ]
   },
   {
     "id": "ED-MED-PDE5-OTHER",
@@ -944,10 +1097,17 @@ window.EDM_ED_RULES = [
     ],
     "fail_if_found": true,
     "weight": 1,
-    "match": "whole_word",
+    "match": "whole_word_except_stems",
     "prescriber_note": "MUSE must be whole-word and case-sensitive — substring matching hits amuse, museum and amused. A live PDE5 inhibitor on the SCR is a duplicate-supply risk, not just an interaction: check whether it is a Revatio/Adcirca PAH prescription (see ED-CV-PAH) or an existing ED supply from another provider.",
     "outcome": "reject",
-    "protocol_ref": "5 — Another ED treatment; 7"
+    "protocol_ref": "5 — Another ED treatment; 7",
+    "stem_keywords": [
+      "sildenafil",
+      "tadalafil",
+      "vardenafil",
+      "avanafil",
+      "alprostadil"
+    ]
   },
   {
     "id": "ED-MED-DAPOXETINE",
@@ -970,7 +1130,9 @@ window.EDM_ED_RULES = [
     "prescriber_note": "NEW RULE and the most important addition in this file. Dapoxetine was added to the protocol's Section 7 interaction table in v2 but was NOT added to Section 5's medicine list or to the Step 7 question — so nothing in the online consultation asks about it, and a patient will answer 'no' to 'any other treatment for erectile dysfunction' entirely honestly, because dapoxetine isn't one. EveryDayMeds supplies dapoxetine through EDM-PE-01, so the same patient can hold both accounts. Both classes lower blood pressure, dapoxetine carries a recognised risk of orthostatic hypotension and syncope, and its SmPC advises against concomitant PDE5 inhibitor use. Until Step 7 is fixed, this SCR rule is the only block in the dangerous direction — and it will only fire if the dapoxetine was prescribed somewhere that reaches the SCR.",
     "outcome": "reject",
     "protocol_ref": "7 — Dapoxetine row (NOT yet in Section 5 or Step 7)",
-    "match": "whole_word"
+    "stem_keywords": [
+      "dapoxetin"
+    ]
   },
   {
     "id": "ED-MED-CYP3A4-STRONG",
@@ -1027,8 +1189,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Clarithromycin belongs HERE, not in the moderate group — the avanafil SmPC names it among the potent inhibitors whose co-administration is contraindicated. Your Section 7 table currently lists clarithromycin in both rows; the SmPC settles it as potent. Magnitude: ketoconazole raises avanafil AUC 14-fold and ritonavir 13-fold, and both extend its half-life to around 9 hours. Contraindicated outright for avanafil and vardenafil; sildenafil and tadalafil call for a dose cap, and this protocol rejects across the class.",
     "outcome": "reject",
-    "protocol_ref": "5 — Strong CYP3A4 inhibitors; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Strong CYP3A4 inhibitors; 7"
   },
   {
     "id": "ED-MED-CYP3A4-MOD",
@@ -1078,8 +1239,7 @@ window.EDM_ED_RULES = [
     ],
     "prescriber_note": "Diltiazem and verapamil were missing from your v1 file entirely — they appear in neither the moderate CYP3A4 list nor the blood pressure list, so a man on diltiazem was passing the SCR scan completely. They are named in the avanafil SmPC as moderate CYP3A4 inhibitors capping avanafil at 100 mg with a minimum 48-hour interval, so this is a pharmacokinetic interaction, not merely the additive hypotensive effect the protocol's rationale describes for calcium-channel blockers generally. If the general antihypertensive exclusion is ever relaxed, these two must be carved out and kept.",
     "outcome": "reject",
-    "protocol_ref": "5 — Moderate CYP3A4 inhibitors; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Moderate CYP3A4 inhibitors; 7"
   },
   {
     "id": "ED-MED-ALPHA-DOXAZOSIN",
@@ -1103,8 +1263,7 @@ window.EDM_ED_RULES = [
     "new_in_v2": true,
     "prescriber_note": "Split out from the general alpha-blocker rule because it is genuinely different. The tadalafil SmPC states the combination with doxazosin is not recommended — the blood-pressure-lowering effect is significantly increased, lasts at least twelve hours and may be symptomatic including syncope. With sildenafil, additional standing BP falls of up to 11/4 mmHg and symptomatic postural hypotension have been reported. This is a labelled interaction, not a service-level simplification, and must stay a reject even if the rest of the class is relaxed.",
     "outcome": "reject",
-    "protocol_ref": "5 — Alpha-blockers; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Alpha-blockers; 7"
   },
   {
     "id": "ED-MED-ALPHA-OTHER",
@@ -1146,8 +1305,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Manageable under the SmPCs: stabilise on the alpha-blocker first, then start low — sildenafil 25 mg, vardenafil 5 mg, avanafil 50 mg. Vardenafil's label in fact permits concurrent dosing with tamsulosin or alfuzosin at any time, and tadalafil's doxazosin effect was not reproduced with either. Rejected here as service policy. Tamsulosin is by a wide margin the commonest alpha-blocker in the 50–75 age band, so if a decline-rate exercise is ever run this is the highest-volume, lowest-risk carve-out available anywhere in the protocol. Note Combodart and Vesomni are combination products containing tamsulosin.",
     "outcome": "reject",
-    "protocol_ref": "5 — Alpha-blockers; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Alpha-blockers; 7"
   },
   {
     "id": "ED-MED-BP",
@@ -1223,8 +1381,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Be honest in the decline note that this is a commercial-simplicity decision, not an evidential one. Pooled sildenafil data showed no difference in side-effect profile against placebo across diuretics, beta-blockers, ACE inhibitors, ARBs and calcium-channel blockers; tadalafil phase 3 data showed no difference in adverse events with or without antihypertensives; avanafil with enalapril or amlodipine produced mean maximum supine falls of 2/3 and 1/-1 mmHg. Diltiazem and verapamil are handled separately under ED-MED-CYP3A4-MOD because they are a different kind of interaction.",
     "outcome": "reject",
-    "protocol_ref": "5 — Other blood pressure medicines; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Other blood pressure medicines; 7"
   },
   {
     "id": "ED-MED-SACUBITRIL",
@@ -1246,8 +1403,7 @@ window.EDM_ED_RULES = [
     "new_in_v2": true,
     "prescriber_note": "Not in the protocol and it should be named. Adding a single sildenafil dose to steady-state sacubitril/valsartan produced a significantly greater blood-pressure fall than sacubitril/valsartan alone, and the sildenafil SmPC now advises caution on initiation. It is not caught by 'medicines used to treat high blood pressure' in Step 7 because patients describe it as a heart failure medicine. These patients are excluded anyway by the heart failure row, so this is belt-and-braces — but it belongs in Section 5 by name.",
     "outcome": "reject",
-    "protocol_ref": "Not yet in Section 5 — flag for addition",
-    "match": "whole_word"
+    "protocol_ref": "Not yet in Section 5 — flag for addition"
   },
   {
     "id": "ED-MED-INDUCER",
@@ -1291,8 +1447,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "For sildenafil and tadalafil this is loss of efficacy rather than a safety concern — rifampicin cuts tadalafil exposure by 88%, bosentan cuts sildenafil exposure by around 63%. For avanafil the position is stronger: the effect has not been evaluated and the SmPC states concomitant use is not recommended. Bosentan is bidirectional — sildenafil raises bosentan exposure by around 50%. Note that etravirine and efavirenz are inducers, not inhibitors; your Step 7 question currently lists etravirine alongside the protease inhibitors, which is the wrong pharmacological group.",
     "outcome": "reject",
-    "protocol_ref": "5 — Enzyme-inducing medicines; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Enzyme-inducing medicines; 7"
   },
   {
     "id": "ED-MED-ANTICOAG",
@@ -1344,8 +1499,7 @@ window.EDM_ED_RULES = [
     "under_review": true,
     "prescriber_note": "Flagged as under review. There is no pharmacological basis for this exclusion in any of the four labels: sildenafil and tadalafil showed no significant interaction with warfarin and no effect on warfarin-induced prothrombin time; neither potentiated aspirin's effect on bleeding time; avanafil's label states PDE5 inhibitors do not appear to affect bleeding time alone or with aspirin, and that no interaction is expected with rivaroxaban or apixaban. Low-dose aspirin and clopidogrel are extremely common in men over 50. If this moves to COUNSEL, change action here to 'counsel' and set fail_if_found false — the counselling point is that epistaxis, haematuria and haematospermia are recognised uncommon effects and more noticeable on an anticoagulant. The bleeding-disorder and peptic-ulcer rules stay as they are; those ARE SmPC-sourced.",
     "outcome": "reject",
-    "protocol_ref": "5 — Anticoagulants / antiplatelets; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Anticoagulants / antiplatelets; 7"
   },
   {
     "id": "ED-MED-ANTIARR",
@@ -1382,8 +1536,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "Vardenafil's SmPC documents dose-dependent QTc prolongation and contraindicates concomitant class Ia and class III antiarrhythmics; this protocol rejects across the class rather than substituting an alternative product. Digoxin and ivabradine are included as markers of underlying cardiac disease rather than as QT interactions — they will be caught by ED-CV-ARRHYTHMIA-QT anyway, but a man's SCR sometimes carries the drug without the coded diagnosis. Dronedarone additionally appears under ED-MED-CYP3A4-MOD.",
     "outcome": "reject",
-    "protocol_ref": "5 — Antiarrhythmics / QT-prolonging medicines; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Antiarrhythmics / QT-prolonging medicines; 7"
   },
   {
     "id": "ED-MED-THEOPHYLLINE",
@@ -1406,8 +1559,7 @@ window.EDM_ED_RULES = [
     "weight": 1,
     "prescriber_note": "The weakest-supported exclusion in the medicines list. Tadalafil's SmPC documents no pharmacokinetic interaction and only a 3.5 bpm heart-rate increase judged of no clinical significance; sildenafil's says there are simply no data on the interaction with non-specific phosphodiesterase inhibitors. Rejected as service policy. Worth reviewing alongside the anticoagulant row.",
     "outcome": "reject",
-    "protocol_ref": "5 — Other documented interaction; 7",
-    "match": "whole_word"
+    "protocol_ref": "5 — Other documented interaction; 7"
   },
   {
     "id": "ED-MED-DIABETES",
@@ -1450,8 +1602,7 @@ window.EDM_ED_RULES = [
     "new_in_v2": true,
     "prescriber_note": "Detection only, never a decline. Diabetes is frequently visible in the repeat list when the diagnosis code is absent or historic. Use it to trigger the diabetes counselling point in Section 6 and to prompt the GP-review recommendation. Note also that semaglutide, liraglutide and dulaglutide may indicate weight management rather than diabetes — check against the EveryDayMeds weight management record before assuming.",
     "outcome": "counsel",
-    "protocol_ref": "6 — Counselling",
-    "match": "whole_word"
+    "protocol_ref": "6 — Counselling"
   },
   {
     "id": "ED-MED-ANTIDEPRESSANT",
@@ -1492,8 +1643,7 @@ window.EDM_ED_RULES = [
     "new_in_v2": true,
     "prescriber_note": "Not an exclusion — surface it for two reasons. First, an antidepressant with no recent review, or one started in the last three months, is the practical marker of the 'unstable or unassessed' mental health condition Section 5 now excludes; a long-standing stable repeat is not. Second, SSRIs and SNRIs are themselves a common cause of ED, so the presenting complaint may be drug-induced and worth raising with the GP rather than treated around. Antipsychotics and lithium raise the same question more strongly.",
     "outcome": "flag",
-    "protocol_ref": "5 — Mental health; 6",
-    "match": "whole_word"
+    "protocol_ref": "5 — Mental health; 6"
   },
   {
     "id": "ED-CONTEXT-UROLOGY",
@@ -1534,7 +1684,9 @@ window.EDM_ED_RULES = [
       "rectal cancer",
       "abdominoperineal resection",
       "colorectal surgery",
-      "pelvic surgery"
+      "pelvic surgery",
+      "enlarged prostate",
+      "prostate problem"
     ],
     "fail_if_found": false,
     "weight": 1,
@@ -1542,7 +1694,10 @@ window.EDM_ED_RULES = [
     "prescriber_note": "Review, not decline. This is one of the largest genuine ED populations and NICE NG131 — already cited in your References — specifically addresses PDE5 inhibitors after prostate cancer treatment. Two things to flag: response rates are markedly lower after non-nerve-sparing radical prostatectomy (avanafil trials showed 23–26% successful attempts against 9% placebo), so expectations need managing; and androgen deprivation therapy causes loss of libido that a PDE5 inhibitor will not treat, which is exactly the misunderstanding declaration item 3 now exists to address. Tadalafil's own label notes it is not known whether it is effective after pelvic surgery or radical non-nerve-sparing prostatectomy.",
     "outcome": "flag",
     "protocol_ref": "References — NICE NG131 1.3.33–1.3.35",
-    "match": "whole_word"
+    "stem_keywords": [
+      "prostat",
+      "BPH"
+    ]
   },
   {
     "id": "ED-CONTEXT-NEURO-ENDO",
@@ -1591,7 +1746,6 @@ window.EDM_ED_RULES = [
     "new_in_v2": true,
     "prescriber_note": "Review, not decline. NICE recommends offering a PDE5 inhibitor to men with ED and multiple sclerosis, and tadalafil carries spinal cord injury efficacy data (48% successful attempts against 17% placebo), so neither is a reason to withhold. Testosterone and hypogonadism sit outside this protocol's scope — the man is not excluded, but if he is on TRT the prescriber should note it, and an untreated low testosterone presenting as loss of desire rather than loss of erection needs the GP, not a PDE5 inhibitor. Your v1 file had testosterone products under the PDE5 rule with fail_if_found true, which would have wrongly declined every man on TRT.",
     "outcome": "flag",
-    "protocol_ref": "6 — Counselling; NICE CKS",
-    "match": "whole_word"
+    "protocol_ref": "6 — Counselling; NICE CKS"
   }
 ];

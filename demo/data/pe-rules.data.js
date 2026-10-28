@@ -76,8 +76,28 @@ window.EDM_PE_RULES = [
       "CVA",
       "cerebrovascular accident",
       "transient ischaemic attack",
-      "TIA"
-    ]
+      "TIA",
+      "heart disease",
+      "heart condition",
+      "heart problem",
+      "heart disorder",
+      "heart surgery",
+      "enlarged heart",
+      "weak heart",
+      "heart patient",
+      "cardiovascular disease",
+      "CVD"
+    ],
+    "stem_keywords": [
+      "heart",
+      "cardiac",
+      "coronary",
+      "myocard",
+      "cardiomyopath",
+      "ischaem",
+      "ischem"
+    ],
+    "match": "whole_word_except_stems"
   },
   {
     "id": "PE-CV-HYPOTENSION",
@@ -115,7 +135,16 @@ window.EDM_PE_RULES = [
       "presyncope",
       "pre-syncope",
       "near syncope",
-      "near-syncope"
+      "near-syncope",
+      "raised BP",
+      "high BP",
+      "low BP",
+      "blood pressure problem"
+    ],
+    "stem_keywords": [
+      "hypertens",
+      "hypotens",
+      "orthostatic"
     ]
   },
   {
@@ -204,9 +233,18 @@ window.EDM_PE_RULES = [
       "uncontrolled hypertension",
       "resistant hypertension",
       "on antihypertensive treatment",
-      "BP medication"
+      "BP medication",
+      "raised BP",
+      "high BP",
+      "low BP",
+      "blood pressure problem"
     ],
-    "note": "Rejected on the interaction rather than the condition — any antihypertensive is additive with dapoxetine postural hypotension. See PE-MED-BP."
+    "note": "Rejected on the interaction rather than the condition — any antihypertensive is additive with dapoxetine postural hypotension. See PE-MED-BP.",
+    "stem_keywords": [
+      "hypertens",
+      "hypotens",
+      "orthostatic"
+    ]
   },
   {
     "id": "PE-BP-NUMERIC",
@@ -291,7 +329,19 @@ window.EDM_PE_RULES = [
       "home treatment team",
       "CMHT",
       "early intervention in psychosis",
-      "EIP"
+      "EIP",
+      "low mood",
+      "mental health",
+      "psychiatric"
+    ],
+    "stem_keywords": [
+      "depress",
+      "suicid",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania"
     ]
   },
   {
@@ -315,7 +365,19 @@ window.EDM_PE_RULES = [
       "intentional overdose",
       "OD attempt",
       "risk of self harm",
-      "safeguarding mental health"
+      "safeguarding mental health",
+      "low mood",
+      "mental health",
+      "psychiatric"
+    ],
+    "stem_keywords": [
+      "depress",
+      "suicid",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania"
     ]
   },
   {
@@ -342,7 +404,18 @@ window.EDM_PE_RULES = [
       "GAD",
       "panic disorder",
       "stress related",
-      "situational anxiety"
+      "situational anxiety",
+      "mental health",
+      "psychiatric"
+    ],
+    "stem_keywords": [
+      "depress",
+      "suicid",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania"
     ]
   },
   {
@@ -381,6 +454,11 @@ window.EDM_PE_RULES = [
       "anticonvulsant",
       "antiepileptic",
       "AED"
+    ],
+    "stem_keywords": [
+      "epilep",
+      "seizure",
+      "convuls"
     ]
   },
   {
@@ -424,7 +502,18 @@ window.EDM_PE_RULES = [
       "raised ALT",
       "raised AST",
       "liver transplant",
-      "hepatology"
+      "hepatology",
+      "liver problem",
+      "liver condition",
+      "abnormal LFT",
+      "deranged LFT"
+    ],
+    "stem_keywords": [
+      "liver",
+      "hepatic",
+      "cirrhos",
+      "hepatit",
+      "jaundic"
     ]
   },
   {
@@ -467,7 +556,16 @@ window.EDM_PE_RULES = [
       "eGFR",
       "raised creatinine",
       "renal clinic",
-      "nephrology"
+      "nephrology",
+      "kidney problem",
+      "kidney condition",
+      "renal problem"
+    ],
+    "stem_keywords": [
+      "kidney",
+      "renal",
+      "nephropath",
+      "dialysis"
     ]
   },
   {
@@ -525,7 +623,13 @@ window.EDM_PE_RULES = [
       "peripheral iridotomy",
       "glaucoma surgery",
       "glaucoma clinic",
-      "ophthalmology glaucoma"
+      "ophthalmology glaucoma",
+      "raised eye pressure",
+      "eye pressure"
+    ],
+    "stem_keywords": [
+      "glaucoma",
+      "intraocular"
     ]
   },
   {
@@ -619,7 +723,15 @@ window.EDM_PE_RULES = [
       "intracranial haemorrhage",
       "subarachnoid haemorrhage",
       "easy bruising",
-      "recurrent epistaxis"
+      "recurrent epistaxis",
+      "bleeding problem",
+      "clotting problem"
+    ],
+    "stem_keywords": [
+      "haemophil",
+      "hemophil",
+      "coagulopath",
+      "thrombocytopen"
     ]
   },
   {
@@ -654,7 +766,12 @@ window.EDM_PE_RULES = [
       "transurethral resection of prostate",
       "prostate biopsy",
       "prostate MRI",
-      "urology prostate"
+      "urology prostate",
+      "prostate problem"
+    ],
+    "stem_keywords": [
+      "prostat",
+      "BPH"
     ]
   },
   {
@@ -720,7 +837,18 @@ window.EDM_PE_RULES = [
       "penile curvature",
       "hypogonadism",
       "low testosterone",
-      "testosterone deficiency"
+      "testosterone deficiency",
+      "Viagra",
+      "Cialis",
+      "Levitra",
+      "Spedra"
+    ],
+    "stem_keywords": [
+      "sildenafil",
+      "tadalafil",
+      "vardenafil",
+      "avanafil",
+      "alprostadil"
     ]
   },
   {
@@ -865,7 +993,19 @@ window.EDM_PE_RULES = [
       "SNRI",
       "tricyclic antidepressant",
       "TCA",
-      "antidepressant"
+      "antidepressant",
+      "low mood",
+      "mental health",
+      "psychiatric"
+    ],
+    "stem_keywords": [
+      "depress",
+      "suicid",
+      "psychos",
+      "schizophren",
+      "bipolar",
+      "manic",
+      "mania"
     ]
   },
   {
@@ -1119,7 +1259,13 @@ window.EDM_PE_RULES = [
       "nitrate patch",
       "amyl nitrite",
       "butyl nitrite",
-      "poppers"
+      "poppers",
+      "angina spray"
+    ],
+    "stem_keywords": [
+      "nitrate",
+      "nitroglycer",
+      "glyceryl trinitrate"
     ]
   },
   {
@@ -1265,6 +1411,13 @@ window.EDM_PE_RULES = [
       "Andropatch",
       "testosterone replacement",
       "TRT"
+    ],
+    "stem_keywords": [
+      "sildenafil",
+      "tadalafil",
+      "vardenafil",
+      "avanafil",
+      "alprostadil"
     ]
   },
   {
@@ -1470,9 +1623,15 @@ window.EDM_PE_RULES = [
       "AUDIT-C",
       "AUDIT score",
       "alcohol intake",
-      "social drinker"
+      "social drinker",
+      "heavy drinker",
+      "alcohol problem",
+      "drinks heavily"
     ],
-    "counsel_text": "Dapoxetine and alcohol have similar effects: both can cause drowsiness and lower blood pressure. Taken together they increase the risk of dizziness, fainting and injury. Because dapoxetine is taken 1 to 3 hours before sex, do not take it on any occasion when you have been drinking."
+    "counsel_text": "Dapoxetine and alcohol have similar effects: both can cause drowsiness and lower blood pressure. Taken together they increase the risk of dizziness, fainting and injury. Because dapoxetine is taken 1 to 3 hours before sex, do not take it on any occasion when you have been drinking.",
+    "stem_keywords": [
+      "alcohol"
+    ]
   },
   {
     "id": "PE-FLAG-FINASTERIDE-1MG",

@@ -11,6 +11,8 @@
     matchOrder: [
       'premature-ejaculation',
       'erectile-dysfunction',
+      'hair-loss',
+      'weight-loss',
       'medications-absolute',
       'time-sensitive',
       'clinical-details',
@@ -487,6 +489,38 @@
     return { type: 'premature-ejaculation', rule: scored[0].rule };
   }
 
+  /** Generated protocol packs (hair loss, weight loss): exact rule name, then id, then tags. */
+  function matchProtocolPack(bucket, scope, ctx) {
+    const rules = RULES[bucket] || [];
+    if (!rules.length) return null;
+
+    const active = getActiveConditionId();
+    if (active && active !== scope) return null;
+
+    const exact = rules.find((rule) => {
+      if (namesMatch(rule.title, ctx.ruleName)) return true;
+      return (rule.matchRuleNames || []).some((name) => namesMatch(name, ctx.ruleName));
+    });
+    if (exact) return { type: scope, rule: exact };
+
+    const byId = rules.find((rule) => namesMatch(rule.id, ctx.ruleName) || namesMatch(rule.id, ctx.keyword));
+    if (byId) return { type: scope, rule: byId };
+
+    if (active !== scope) return null;
+    const scored = rules.map((r) => scoreConditionRule(r, ctx)).filter(Boolean);
+    if (!scored.length) return null;
+    scored.sort((a, b) => b.score - a.score);
+    return { type: scope, rule: scored[0].rule };
+  }
+
+  function matchHairLoss(ctx) {
+    return matchProtocolPack('hairLoss', 'hair-loss', ctx);
+  }
+
+  function matchWeightLoss(ctx) {
+    return matchProtocolPack('weightLoss', 'weight-loss', ctx);
+  }
+
   function matchErectileDysfunction(ctx) {
     const rules = RULES.erectileDysfunction || [];
     if (!rules.length) return null;
@@ -511,7 +545,7 @@
 
   function matchCondition(ctx) {
     const activeCondition = getActiveConditionId();
-    if (activeCondition === 'premature-ejaculation' || activeCondition === 'erectile-dysfunction') return null;
+    if (activeCondition === 'premature-ejaculation' || activeCondition === 'erectile-dysfunction' || activeCondition === 'hair-loss') return null;
 
     const rules = RULES.conditions || [];
     const keywordKey = ctx.keyword.toLowerCase();
@@ -693,6 +727,14 @@
       }
       if (key === 'erectile-dysfunction') {
         const hit = matchErectileDysfunction(ctx);
+        if (hit) return hit;
+      }
+      if (key === 'hair-loss') {
+        const hit = matchHairLoss(ctx);
+        if (hit) return hit;
+      }
+      if (key === 'weight-loss') {
+        const hit = matchWeightLoss(ctx);
         if (hit) return hit;
       }
       if (key === 'time-sensitive') {
@@ -1099,6 +1141,12 @@
     const action = timing?.status === 'reject' ? 'REJECT' : String(rule.action || '').toUpperCase();
     const outcome = String(rule.outcome || '').toLowerCase();
 
+    if (rule.actionLabel && !timing) {
+      return {
+        actionLabel: rule.actionLabel,
+        actionClass: outcome === 'reject' ? 'edm-advice-rule-action--reject' : 'edm-advice-rule-action--review',
+      };
+    }
     if (timing?.status === 'reject' || action === 'REJECT' || outcome === 'reject') {
       return { actionLabel: 'REJECT IMMEDIATELY', actionClass: 'edm-advice-rule-action--reject' };
     }
@@ -1185,7 +1233,7 @@
     const { actionLabel, actionClass } = resolveActionPresentation(rule, timing);
     const conditionsLabel = rule.conditions ? 'Conditions' : 'Reject if';
 
-    const acceptBlock = rule.acceptIf?.length && (action === 'REVIEW' || rule.outcome === 'flag')
+    const acceptBlock = rule.acceptIf?.length && (action === 'REVIEW' || rule.outcome === 'flag' || ['hair-loss', 'weight-loss'].includes(rule.conditionScope))
       ? buildClinicalOutcomeBlock('Accept if', rule.acceptIf, 'prescribe')
       : '';
     const askBlock = rule.askPatient?.length
@@ -1200,7 +1248,8 @@
         ${buildProtocolBlock(rule)}
         ${buildClinicalOutcomeBlock(conditionsLabel, conditions, 'reject')}
         ${askBlock}
-        ${acceptBlock}`;
+        ${acceptBlock}
+        ${rule.overridePermitted && rule.overrideRequires ? buildClinicalOutcomeBlock('Prescriber override permitted', [rule.overrideRequires], 'prescribe') : ''}`;
 
     return `
       <div class="edm-advice-rule-card edm-advice-rule-card--${mod}">
@@ -1329,7 +1378,7 @@
     if (result.type === 'medications-absolute') {
       return buildMedicationsCard(result.rule, result.match);
     }
-    if (result.type === 'premature-ejaculation' || result.type === 'erectile-dysfunction') {
+    if (['premature-ejaculation', 'erectile-dysfunction', 'hair-loss', 'weight-loss'].includes(result.type)) {
       return buildConditionCard(result.rule, null, ctx);
     }
     const timing = assessTimeSensitivity(result.rule, ctx);
