@@ -55,7 +55,7 @@ export function isFindPatientFormVisible(root = document) {
 /** Rx order page — patient panel in `.od2-col-left`. */
 export const ORDER_PAGE = {
   trigger: '.scr-cta',
-  /** Full name in one element (e.g. "Helen Batters"); split into first/last. */
+  /** Full name in one element (e.g. "Test Patient One"); split into first/last. */
   fullName: '.patient-name-text',
   /** Optional separate fields if the page uses split name inputs. */
   firstName: '',

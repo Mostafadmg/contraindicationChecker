@@ -617,7 +617,7 @@
     await waitForNhsNumberForm();
 
     // Fill NHS number field with the hardcoded value
-    const nhsNumber = "999 040 2132";
+    const nhsNumber = "999 000 0018";
     fillNhsNumber(nhsNumber);
 
     // Click find patient button
