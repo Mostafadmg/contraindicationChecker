@@ -94,7 +94,7 @@ function injectPatientModalScript(payload) {
     '<div style="text-align:left;display:flex;flex-direction:column;gap:0.75rem;">' +
     '<label>First name<br><input id="edm-scr-fn" class="swal2-input" style="margin:0.25rem 0 0;width:100%;" value="' + escapeAttr(payload.draft.firstName) + '"></label>' +
     '<label>Last name<br><input id="edm-scr-ln" class="swal2-input" style="margin:0.25rem 0 0;width:100%;" value="' + escapeAttr(payload.draft.lastName) + '"></label>' +
-    '<label>Date of birth (DD/MM/YYYY or 4 May 1985)<br><input id="edm-scr-dob" class="swal2-input" style="margin:0.25rem 0 0;width:100%;" value="' + escapeAttr(payload.draft.dob) + '"></label>' +
+    '<label>Date of birth (DD/MM/YYYY or 1 Jan 1900)<br><input id="edm-scr-dob" class="swal2-input" style="margin:0.25rem 0 0;width:100%;" value="' + escapeAttr(payload.draft.dob) + '"></label>' +
     '<label>Gender<br><select id="edm-scr-gender" class="swal2-input" style="margin:0.25rem 0 0;width:100%;">' +
     '<option value="">— Select —</option>' + genderSelect + '</select></label>' +
     (payload.draft.postcode

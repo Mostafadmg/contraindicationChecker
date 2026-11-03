@@ -156,7 +156,7 @@ Example:
 <html>
   <body>
     <h2>Patient Summary</h2>
-    <p>Patient: John Smith, DOB: 15/03/1975</p>
+    <p>Patient: Test Patient One, DOB: 01/01/1900</p>
     <h3>Medical History</h3>
     <p>Type 2 Diabetes Mellitus diagnosed 2018</p>
     <h3>Current Medications</h3>

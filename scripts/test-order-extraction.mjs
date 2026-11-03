@@ -6,15 +6,16 @@ import { JSDOM } from 'jsdom';
 import { scanReferenceFolderHtml } from '../src/engine/referenceFolderKeywordEngine.js';
 import weightLossRules from '../src/conditions/weight-loss/rules.json' with { type: 'json' };
 
+// Fixture demographics are fictional. Do not paste real patient details here.
 const COMPLETE_ORDER_HTML = `
 <div class="od2-col-left">
-  <span class="patient-name-text">Helen Batters</span>
+  <span class="patient-name-text">Test Patient One</span>
   <div class="od2-meta-row">
     <span class="lbl">Address</span>
-    <span class="val">12 High Street, Swansea, SA3 5QL</span>
+    <span class="val">1 Test Street, Test Town, ZZ99 3AA</span>
   </div>
-  <span class="meta-val-text" data-meta="dob">04-May-1985</span>
-  <button data-edit-field="dob" data-edit-current="04/05/1985"></button>
+  <span class="meta-val-text" data-meta="dob">01-Jan-1900</span>
+  <button data-edit-field="dob" data-edit-current="01/01/1900"></button>
   <div class="od2-vitals-grid">
     <div class="od2-vital"><span class="v-lbl">Sex</span><span class="v-text">Female</span></div>
   </div>
@@ -23,7 +24,7 @@ const COMPLETE_ORDER_HTML = `
 
 const INCOMPLETE_ORDER_HTML = `
 <div class="od2-col-left">
-  <span class="patient-name-text">Helen</span>
+  <span class="patient-name-text">Test</span>
   <div class="od2-vitals-grid">
     <div class="od2-vital"><span class="v-lbl">Sex</span><span class="v-text">—</span></div>
   </div>
