@@ -9,6 +9,8 @@ window.EDM_ADVICE_REGISTRY = {
   matchOrder: [
     'premature-ejaculation',
     'erectile-dysfunction',
+    'hair-loss',
+    'weight-loss',
     'medications-absolute',
     'time-sensitive',
     'clinical-details',

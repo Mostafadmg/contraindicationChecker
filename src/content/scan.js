@@ -30,7 +30,7 @@ export async function handleScan() {
     const html = document.documentElement.innerHTML;
     const parsed = parseScr();
     const { entry, rules } = await loadActiveCondition();
-    const referenceFolder = scanReferenceFolderHtml(html, rules);
+    const referenceFolder = scanReferenceFolderHtml(html, rules, { conditionId: entry.id });
     const bmi = extractBmiFromDocument();
     const supplementary = evaluateRules(parsed, { FLAG_RULES: [], EXTRACTORS, COMPUTED: [] });
     const pendingPatient = await getPendingPatient();
@@ -52,6 +52,9 @@ export async function handleScan() {
         referenceFolder: {
           overallPass: referenceFolder.overallPass,
           findings: referenceFolder.findings,
+          ...(referenceFolder.productVerdicts
+            ? { productVerdicts: referenceFolder.productVerdicts }
+            : {}),
         },
         bmi,
       },

@@ -1,10 +1,13 @@
 /**
  * NHS portal hosts and entry URLs.
  *
- * Post-login UI lives on national-care-records-service.nhs.uk, but the
- * unauthenticated CIS2/OIDC handshake still starts reliably from the legacy
- * portal.spineservices.nhs.uk host. Opening the new host deep-link while
- * logged out can land on a blank CIS2 XUI page with no authenticator choices.
+ * The stable staff entry is the card on
+ * https://digital.nhs.uk/services/national-care-records-service
+ * labelled "For health and care staff". That address is
+ * https://national-care-records-service.nhs.uk
+ * NHS then redirects to a fresh CIS2 authorize URL (new state, nonce, acr_sig)
+ * and shows the authenticator. The bare AAL2 tree has no relying party, so it
+ * skips that screen.
  */
 
 export const NHS_PORTAL_ORIGINS = [
@@ -29,14 +32,33 @@ export const NHS_FIND_PATIENT_URL = `${NHS_PORTAL_BASE}/app/find_patient`;
 export const NHS_LANDING_URL = `${NHS_PORTAL_BASE}/app/landing`;
 
 /**
- * URL used when the extension opens a new NHS tab from Rx.
- * Use legacy find_patient so unauthenticated users get a full CIS2 chooser.
+ * Staff access card on the NHS England NCRS page.
+ * Do not open this directly. Open NHS_GUIDE_URL and click the card.
  */
-export const NHS_OPEN_URL = `${NHS_LEGACY_PORTAL_BASE}/app/find_patient`;
+export const NHS_STAFF_ACCESS_URL = 'https://national-care-records-service.nhs.uk';
+
+/**
+ * Published page. The "For health and care staff" card on this page is the
+ * only entry that starts CIS2 with the authenticator choices.
+ */
+export const NHS_GUIDE_URL = 'https://digital.nhs.uk/services/national-care-records-service';
+
+/**
+ * Same address as the working "Go to NHS SCR" button on the order page.
+ * The legacy find-patient URL is what starts CIS2 with the authenticator.
+ * The bare AAL2 tree on #scr2Open does not.
+ */
+export const NHS_OPEN_URL =
+  'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
 
 /** @param {string} [url] */
 export function isNhsPortalUrl(url) {
   if (!url) return false;
+  try {
+    if (new URL(url).origin === NHS_STAFF_ACCESS_URL) return true;
+  } catch {
+    /* not a URL */
+  }
   return NHS_PORTAL_ORIGINS.some((origin) =>
     url.startsWith(`${origin}/nationalcarerecordsservice`)
   );
@@ -51,6 +73,7 @@ export function isCis2AuthUrl(url) {
 /** SCR workflow tab (portal, CIS2 login, or keyword tool). */
 export function isScrWorkflowUrl(url) {
   if (!url) return false;
+  if (url.startsWith(NHS_GUIDE_URL)) return true;
   return isNhsPortalUrl(url) || isCis2AuthUrl(url) || /keywords-tool\.html/i.test(url);
 }
 
@@ -76,17 +99,11 @@ export function remapNhsPortalHost(url, target = 'current') {
 }
 
 /**
- * Pick the best URL to open from an Rx `.scr-cta` href.
- * Prefer the page's own NHS link (remapped to legacy host for CIS2), else NHS_OPEN_URL.
- * @param {string} [href]
+ * Always open the published staff link. The order-page href is ignored:
+ * a bare AAL2 tree skips the authenticator, and a copied authorize URL
+ * dies when state, nonce or acr_sig expire.
+ * @param {string} [_href]
  */
-export function resolveNhsOpenUrl(href) {
-  const raw = String(href || '').trim();
-  if (!raw || raw === '#' || raw.startsWith('javascript:')) {
-    return NHS_OPEN_URL;
-  }
-  if (isCis2AuthUrl(raw) || isNhsPortalUrl(raw)) {
-    return remapNhsPortalHost(raw, 'legacy');
-  }
+export function resolveNhsOpenUrl(_href) {
   return NHS_OPEN_URL;
 }

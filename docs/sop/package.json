@@ -1,0 +1,9 @@
+{
+  "name": "edm-scr-sop-print",
+  "private": true,
+  "type": "module",
+  "description": "Print helpers for the EveryDayMeds SCR SOP PDF",
+  "dependencies": {
+    "puppeteer-core": "^24.15.0"
+  }
+}

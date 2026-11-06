@@ -1,177 +1,262 @@
 {
   "conditionId": "hair-loss",
   "label": "Hair Loss",
-  "protocol": "EDM-HL-01 v1.0 — Male Pattern Hair Loss (finasteride 1 mg / topical minoxidil 5%)",
+  "protocol": "EDM-HL-01 v1.0 (effective 7 July 2026) — Male Pattern Hair Loss (finasteride 1 mg / topical minoxidil 5%)",
   "products": [
-    "Finasteride 1 mg (Propecia)",
-    "Minoxidil 5% solution (Regaine Extra Strength)",
-    "Minoxidil 5% foam (Regaine Extra Strength Foam)"
+    {
+      "key": "finasteride",
+      "label": "Finasteride 1 mg (generic / Propecia)",
+      "ages": "18–65"
+    },
+    {
+      "key": "minoxidil_solution",
+      "label": "Regaine Solution 5%",
+      "ages": "18–65"
+    },
+    {
+      "key": "minoxidil_foam",
+      "label": "Regaine Foam 5%",
+      "ages": "18–49"
+    }
   ],
   "notes": [
-    "Hair loss routes by product: REJECT_SERVICE closes both; REJECT_FINASTERIDE leaves minoxidil; REJECT_MINOXIDIL leaves finasteride.",
-    "A hit is evidence for the prescriber — not an automatic decline of an order that already passed consultation.",
-    "Hypertension control qualifiers (well controlled / treated) must not suppress HL-HTN.",
-    "HL-MH and HL-SEXUAL are date-sensitive (12 months); undated hits flag rather than reject.",
-    "Markdown protocol: src/conditions/md-rules/hair-loss.md"
+    "Verdicts are per product: REJECT_SERVICE closes all three; REJECT_FINASTERIDE leaves minoxidil; REJECT_MINOXIDIL leaves finasteride; excipient rules close only the solution or the foam.",
+    "A hit is evidence for the prescriber. The prescriber decides every order and records the reasoning.",
+    "Date-sensitive rules read the nearest SCR date: within the window → rule action; older → review; undated → review (or reject where stated).",
+    "Hypertension: “well controlled / treated” never clears HL-HTN (SmPC 4.3). Ocular, portal, pulmonary and intracranial hypertension are excluded from HL-HTN.",
+    "Strong negation (no history of, denies, nil, ruled out) suppresses a hit; uncertain wording (query, possible, awaiting, ?) keeps it as a review.",
+    "Age, sex and foam age limit (≥50) are handled by the consultation, not the SCR scan."
   ],
   "ruleGuide": [
     {
       "id": "HL-ALT-DIAGNOSIS",
-      "name": "Alternative alopecia diagnosis",
+      "name": "Alternative hair-loss diagnosis",
       "category": "condition",
-      "summary": "S5 — Alternative diagnosis (not androgenetic alopecia)",
+      "summary": "S5 — Patchy / sudden / non-androgenetic hair loss (REJECT)",
+      "action": "REJECT_SERVICE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-ATYPICAL-PRESENTATION",
+      "name": "Patchy, itchy, sore or sudden hair loss",
+      "category": "condition",
+      "summary": "S5 — Patchy, itchy or sore scalp / sudden or complete loss (REJECT)",
       "action": "REJECT_SERVICE",
       "outcome": "reject"
     },
     {
       "id": "HL-SECONDARY-CAUSE",
-      "name": "Secondary / systemic cause of hair loss",
+      "name": "Possible secondary / systemic cause of hair loss",
       "category": "condition",
-      "summary": "S5 — Secondary cause of hair loss",
+      "summary": "S5 — Hair loss explained by illness (REJECT if causal)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-MED-DRUG-INDUCED",
+      "name": "Medicine associated with hair loss",
+      "category": "medication",
+      "summary": "S5 — Hair loss explained by medication (REJECT if causal)",
       "action": "FLAG_PRESCRIBER",
       "outcome": "flag"
     },
     {
       "id": "HL-PROSTATE",
-      "name": "Prostate disease or PSA monitoring",
+      "name": "Prostate problem (current or past)",
       "category": "condition",
-      "summary": "S5 — Prostate history (finasteride suppresses PSA)",
+      "summary": "S5 — Prostate enlargement, prostatitis or prostate cancer (REJECT — FINASTERIDE ONLY)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
+    },
+    {
+      "id": "HL-PSA-TEST",
+      "name": "PSA test on record (no prostate diagnosis)",
+      "category": "observation",
+      "summary": "S5 / S10 — PSA interpretation (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-MED-ALPHA-UROSELECTIVE",
+      "name": "Uroselective alpha-blocker (suggests prostate symptoms)",
+      "category": "medication",
+      "summary": "S5 — Prostate problems (medicine as signal, review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
     },
     {
       "id": "HL-BREAST-CA",
-      "name": "Breast cancer (male)",
+      "name": "Male breast cancer (current or past)",
       "category": "condition",
-      "summary": "S5 — Breast cancer",
+      "summary": "S5 — Male breast cancer (REJECT — FINASTERIDE ONLY)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
     },
     {
-      "id": "HL-GYNAECOMASTIA",
-      "name": "Gynaecomastia / breast symptoms",
+      "id": "HL-BREAST-SYMPTOMS",
+      "name": "Breast symptoms, gynaecomastia or breast-cancer medicines",
       "category": "condition",
-      "summary": "S5 — Gynaecomastia",
+      "summary": "S6 / S10 — Breast changes (review)",
       "action": "FLAG_PRESCRIBER",
       "outcome": "flag"
     },
     {
       "id": "HL-LIVER",
-      "name": "Hepatic impairment",
+      "name": "Liver disease (any degree)",
       "category": "condition",
-      "summary": "S5 — Hepatic impairment",
+      "summary": "S5 — Chronic liver disease incl. cirrhosis (REJECT — FINASTERIDE ONLY)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
+    },
+    {
+      "id": "HL-LIVER-TESTS",
+      "name": "Abnormal liver tests / jaundice (no diagnosis)",
+      "category": "observation",
+      "summary": "S5 — Liver disease (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
     },
     {
       "id": "HL-PORPHYRIA",
       "name": "Acute porphyria",
       "category": "condition",
-      "summary": "S5 — Porphyria",
+      "summary": "S5 — Acute porphyria (REJECT — FINASTERIDE ONLY, precaution)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
     },
     {
-      "id": "HL-MH",
-      "name": "Mental health — current or within 12 months",
+      "id": "HL-MH-DEPRESSION",
+      "name": "Depression or low mood (current / within 12 months)",
       "category": "condition",
-      "summary": "S5 — Mental health (12-month window)",
+      "summary": "S5 — Current low mood or depression; unstable depression within 12 months (REJECT — FINASTERIDE ONLY)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
+    },
+    {
+      "id": "HL-MH-SUICIDE",
+      "name": "Suicidal thoughts, self-harm or suicide attempt (within 12 months)",
+      "category": "condition",
+      "summary": "S5 — Suicidal thoughts, self-harm or attempt within 12 months (REJECT — FINASTERIDE ONLY)",
+      "action": "REJECT_FINASTERIDE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-MH-OTHER",
+      "name": "Other mental health history (anxiety, bipolar, psychosis)",
+      "category": "condition",
+      "summary": "S5 / S6 — Mental health (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-MED-PSYCH",
+      "name": "Antidepressant / antipsychotic / mood stabiliser",
+      "category": "medication",
+      "summary": "S5 — Change of psychiatric medication within 12 months (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
     },
     {
       "id": "HL-SEXUAL",
-      "name": "Current sexual health concerns",
+      "name": "Current sexual health concern",
       "category": "condition",
-      "summary": "S5 — Sexual health (12-month window)",
+      "summary": "S5 — Current sexual health concerns incl. low libido or ED (REJECT — FINASTERIDE ONLY)",
       "action": "REJECT_FINASTERIDE",
       "outcome": "reject"
     },
     {
-      "id": "HL-FERTILITY",
-      "name": "Fertility, conception and pregnancy exposure",
+      "id": "HL-MED-SEXUAL",
+      "name": "PDE5 inhibitor or dapoxetine prescription",
+      "category": "medication",
+      "summary": "S5 — Current sexual health concern (medicine as signal)",
+      "action": "REJECT_FINASTERIDE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-ANDROGEN",
+      "name": "Hypogonadism / testosterone or anabolic steroids",
       "category": "condition",
-      "summary": "S5 — Fertility (flag only)",
+      "summary": "S5 / S9 — Androgen status (review)",
       "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-FERTILITY",
+      "name": "Fertility treatment or partner pregnancy",
+      "category": "condition",
+      "summary": "S6 / S10 — Infertility, semen exposure (counsel)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-ALLERGY-FIN",
+      "name": "Finasteride hypersensitivity",
+      "category": "allergy",
+      "summary": "S5 — Allergy to finasteride / Propecia (REJECT — FINASTERIDE ONLY)",
+      "action": "REJECT_FINASTERIDE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-EXCIPIENT-LACTOSE",
+      "name": "Hereditary galactose intolerance / lactase deficiency",
+      "category": "allergy",
+      "summary": "S5 — Other allergy checked against SmPC (finasteride excipient)",
+      "action": "REJECT_FINASTERIDE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-LACTOSE-INTOLERANCE",
+      "name": "Lactose intolerance (acquired)",
+      "category": "allergy",
+      "summary": "S5 — Other allergy checked against SmPC (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-MED-5ARI-OTHER",
+      "name": "5α-reductase inhibitor for another indication",
+      "category": "medication",
+      "summary": "S5 / S7 — Finasteride 5 mg, dutasteride or other 5ARI (REJECT — FINASTERIDE ONLY)",
+      "action": "REJECT_FINASTERIDE",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-MED-CONTINUING",
+      "name": "Existing hair-loss treatment (continuing patient)",
+      "category": "medication",
+      "summary": "S5 / S8 Step 4 / S11 — Continuing patient; duplicate supply",
+      "action": "FLAG_CONTINUING",
       "outcome": "flag"
     },
     {
       "id": "HL-HTN",
       "name": "Hypertension (treated or untreated)",
       "category": "condition",
-      "summary": "S5 / SmPC 4.3 — Hypertension (minoxidil)",
+      "summary": "S5 — Hypertension, treated or untreated (REJECT — MINOXIDIL ONLY)",
       "action": "REJECT_MINOXIDIL",
       "outcome": "reject"
     },
     {
-      "id": "HL-CV",
-      "name": "Cardiac and cardiovascular disease",
+      "id": "HL-HTN-POSSIBLE",
+      "name": "Possible hypertension (raised readings / under investigation)",
       "category": "condition",
-      "summary": "S5 — Cardiovascular disease (minoxidil)",
-      "action": "REJECT_MINOXIDIL",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-HYPOTENSION",
-      "name": "Hypotension and syncope",
-      "category": "condition",
-      "summary": "S5 / SmPC 4.5 — Orthostatic hypotension (flag)",
+      "summary": "S5 — Hypertension (review: diagnosis not confirmed)",
       "action": "FLAG_PRESCRIBER",
       "outcome": "flag"
     },
     {
-      "id": "HL-PHAEO",
-      "name": "Phaeochromocytoma and catecholamine-secreting tumours",
-      "category": "condition",
-      "summary": "S5 — Phaeochromocytoma (minoxidil)",
-      "action": "REJECT_MINOXIDIL",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-SCALP",
-      "name": "Scalp abnormality or broken skin",
-      "category": "condition",
-      "summary": "S5 / SmPC 4.3 — Scalp abnormality (minoxidil)",
-      "action": "REJECT_MINOXIDIL",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-ALLERGY-FIN",
-      "name": "Finasteride hypersensitivity",
-      "category": "condition",
-      "summary": "S5 — Finasteride / excipient allergy",
-      "action": "REJECT_FINASTERIDE",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-ALLERGY-MIN",
-      "name": "Minoxidil / excipient hypersensitivity",
-      "category": "condition",
-      "summary": "S5 — Minoxidil / excipient allergy",
-      "action": "REJECT_MINOXIDIL",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-MED-5ARI-OTHER",
-      "name": "5-alpha-reductase inhibitor for a non-hair-loss indication",
-      "category": "medication",
-      "summary": "S7 / SmPC 4.3 — Concurrent 5ARI not for hair loss",
-      "action": "REJECT_FINASTERIDE",
-      "outcome": "reject"
-    },
-    {
-      "id": "HL-MED-CONTINUING",
-      "name": "Existing hair loss treatment",
-      "category": "medication",
-      "summary": "S8 Step 4 — Continuing patient",
-      "action": "FLAG_CONTINUING",
-      "outcome": "flag"
-    },
-    {
       "id": "HL-MED-ANTIHYPERTENSIVE",
-      "name": "Oral antihypertensives",
+      "name": "Oral antihypertensive",
       "category": "medication",
-      "summary": "S7 — Antihypertensives (minoxidil; override if non-hypertensive indication)",
+      "summary": "S7 — Other oral antihypertensives (REJECT — MINOXIDIL ONLY; override if non-hypertensive indication)",
+      "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-MED-ORAL-MINOXIDIL",
+      "name": "Oral minoxidil",
+      "category": "medication",
+      "summary": "S7 — Oral antihypertensive (REJECT — MINOXIDIL ONLY)",
       "action": "REJECT_MINOXIDIL",
       "outcome": "reject"
     },
@@ -179,63 +264,137 @@
       "id": "HL-MED-GUANETHIDINE",
       "name": "Guanethidine",
       "category": "medication",
-      "summary": "S7 — Guanethidine",
+      "summary": "S7 — Guanethidine (REJECT — MINOXIDIL ONLY)",
       "action": "REJECT_MINOXIDIL",
       "outcome": "reject"
     },
     {
-      "id": "HL-MED-TOPICAL-SCALP",
-      "name": "Other topical scalp preparations",
-      "category": "medication",
-      "summary": "S7 / SmPC 4.3 — Concurrent topical scalp medicine",
+      "id": "HL-CV",
+      "name": "Heart disease or cardiovascular event",
+      "category": "condition",
+      "summary": "S5 — Heart disease incl. chest pain, angina, MI, any CV event (REJECT — MINOXIDIL ONLY)",
       "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-CV-POSSIBLE",
+      "name": "Cardiac symptoms / investigations (no diagnosis)",
+      "category": "condition",
+      "summary": "S5 — Heart disease (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-HYPOTENSION",
+      "name": "Low blood pressure, fainting or postural symptoms",
+      "category": "condition",
+      "summary": "S6 / S7 — Hypotension, orthostatic potentiation (review / counsel)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-PHAEO",
+      "name": "Phaeochromocytoma",
+      "category": "condition",
+      "summary": "S5 — Phaeochromocytoma (REJECT — MINOXIDIL ONLY, precaution)",
+      "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-PHAEO-POSSIBLE",
+      "name": "Adrenal mass / metanephrine testing",
+      "category": "condition",
+      "summary": "S5 — Phaeochromocytoma (review)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-SCALP",
+      "name": "Scalp condition, broken skin or recent scalp procedure",
+      "category": "condition",
+      "summary": "S5 — Scalp not healthy (REJECT — MINOXIDIL ONLY)",
+      "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-SKIN-GENERAL",
+      "name": "Skin condition — site not stated",
+      "category": "condition",
+      "summary": "S5 — Scalp not healthy (review: confirm site)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-MED-TOPICAL-SCALP",
+      "name": "Scalp-formulation medicine (shampoo, scalp application)",
+      "category": "medication",
+      "summary": "S7 — Other topical scalp treatments (REJECT — MINOXIDIL ONLY)",
+      "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-MED-TOPICAL-SITE",
+      "name": "Topical steroid / retinoid — site not stated",
+      "category": "medication",
+      "summary": "S7 — Other topical scalp treatments (review: confirm site)",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
+    },
+    {
+      "id": "HL-ALLERGY-MIN",
+      "name": "Minoxidil hypersensitivity",
+      "category": "allergy",
+      "summary": "S5 — Allergy to minoxidil (REJECT — MINOXIDIL ONLY)",
+      "action": "REJECT_MINOXIDIL",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-ALLERGY-PG",
+      "name": "Propylene glycol sensitivity (solution excipient)",
+      "category": "allergy",
+      "summary": "S5 — Other allergy checked against SmPC (solution only)",
+      "action": "REJECT_MINOXIDIL_SOLUTION",
+      "outcome": "reject"
+    },
+    {
+      "id": "HL-ALLERGY-FOAM-EXCIPIENT",
+      "name": "Butylhydroxytoluene / cetyl or stearyl alcohol sensitivity (foam excipients)",
+      "category": "allergy",
+      "summary": "S5 — Other allergy checked against SmPC (foam only)",
+      "action": "REJECT_MINOXIDIL_FOAM",
       "outcome": "reject"
     },
     {
       "id": "HL-MED-CYP3A4",
-      "name": "CYP3A4 inhibitors",
+      "name": "CYP3A4 inhibitor",
       "category": "medication",
-      "summary": "S7 — CYP3A4 inhibitors (counselling only)",
-      "action": "FLAG_PRESCRIBER",
-      "outcome": "flag"
-    },
-    {
-      "id": "HL-MED-DRUG-INDUCED",
-      "name": "Medicines associated with hair loss",
-      "category": "medication",
-      "summary": "S5 — Drug-induced hair loss",
-      "action": "FLAG_PRESCRIBER",
-      "outcome": "flag"
-    },
-    {
-      "id": "HL-MED-OTHER-FLAG",
-      "name": "Other prescriber-awareness medicines",
-      "category": "medication",
-      "summary": "S11 — Other flags",
-      "action": "FLAG_PRESCRIBER",
-      "outcome": "flag"
+      "summary": "S7 — Strong/moderate CYP3A4 inhibitors (COUNSEL)",
+      "action": "COUNSEL",
+      "outcome": "counsel"
     },
     {
       "id": "HL-OBS-BP",
-      "name": "Blood pressure readings",
+      "name": "Blood pressure reading",
       "category": "observation",
-      "summary": "S5 / numeric BP",
-      "action": "REJECT_MINOXIDIL",
-      "outcome": "reject"
+      "summary": "S5 — Hypertension (minoxidil): numeric reading",
+      "action": "FLAG_PRESCRIBER",
+      "outcome": "flag"
     },
     {
       "id": "HL-OBS-LABS",
-      "name": "Laboratory results of interest",
+      "name": "Laboratory result of interest",
       "category": "observation",
-      "summary": "S5 / laboratory values",
+      "summary": "S5 — PSA / liver / secondary-cause bloods (review)",
       "action": "FLAG_PRESCRIBER",
       "outcome": "flag"
     }
   ],
   "editing": {
+    "generator": "scripts/generate-hl-condition.mjs",
     "rules": "src/conditions/hair-loss/rules.json",
     "keywordGroups": "src/conditions/hair-loss/keyword-groups.json",
+    "advice": "src/conditions/hair-loss/protocol-advice.json",
     "markdown": "src/conditions/md-rules/hair-loss.md",
-    "source": "EveryDayMeds Male Pattern Hair Loss Protocol EDM-HL-01 v1.0"
+    "source": "EveryDayMeds Male Pattern Hair Loss Prescribing Protocol EDM-HL-01 v1.0"
   }
 }

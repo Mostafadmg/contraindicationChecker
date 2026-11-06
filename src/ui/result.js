@@ -10,9 +10,6 @@ let scanData = null;
 /** @type {object[]} */
 let conditionRules = [];
 
-/** @type {object|null} */
-let scanData = null;
-
 document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
@@ -72,6 +69,36 @@ function renderOverallResult(data) {
   if (!section || !inner || !referenceFolder) return;
 
   section.removeAttribute('hidden');
+  const verdicts = PRODUCT_VERDICT_LABELS[data.conditionId] ? referenceFolder.productVerdicts : null;
+  const findingCount = referenceFolder.findings?.length || 0;
+  const hitLine = `${findingCount} match${findingCount === 1 ? '' : 'es'} found — review rules below.`;
+
+  if (verdicts) {
+    const values = Object.values(verdicts);
+    const allReject = values.length > 0 && values.every((verdict) => verdict === 'reject');
+    const allClear = values.every((verdict) => verdict === 'pass') && findingCount === 0;
+    const mode = allReject ? 'fail' : allClear ? 'pass' : 'review';
+    const title = allReject
+      ? (data.conditionId === 'hair-loss' ? 'All hair-loss products declined — refer to GP' : 'All four weight-loss products rejected')
+      : allClear
+        ? 'No keywords detected'
+        : 'Product-specific result';
+    const detail = allClear
+      ? `No reject keywords matched the Summary Care Record (${conditionRules.length} rules).`
+      : hitLine;
+    inner.className = `overall-result__inner overall-result__inner--${mode}`;
+    inner.innerHTML = `
+      <div class="overall-result__status">
+        <span class="overall-result__badge">${mode === 'pass' ? 'PASS' : mode === 'fail' ? 'FAIL' : 'CHECK'}</span>
+        <div>
+          <strong>${title}</strong>
+          <p>${detail}</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   const pass = referenceFolder.overallPass;
   inner.className = `overall-result__inner overall-result__inner--${pass ? 'pass' : 'fail'}`;
   inner.innerHTML = `
@@ -81,7 +108,7 @@ function renderOverallResult(data) {
         <strong>${pass ? 'No keywords detected' : 'Keywords detected in SCR'}</strong>
         <p>${pass
     ? `No reject keywords matched the Summary Care Record (${conditionRules.length} rules).`
-    : `${referenceFolder.findings.length} match${referenceFolder.findings.length === 1 ? '' : 'es'} found — review rules below.`}</p>
+    : hitLine}</p>
       </div>
     </div>
   `;
@@ -126,7 +153,10 @@ function renderReferenceFolderRules(scan) {
   }
 
   const findingsByRule = groupFindingsByRule(referenceFolder.findings);
-  container.innerHTML = conditionRules
+  const chips = PRODUCT_VERDICT_LABELS[scanData?.conditionId] && referenceFolder.productVerdicts
+    ? renderProductVerdicts(referenceFolder.productVerdicts, scanData.conditionId)
+    : '';
+  container.innerHTML = chips + conditionRules
     .filter((rule) => rule.outcome !== 'none' && rule.match_type !== 'computed')
     .map((rule) => renderRuleCard(rule, findingsByRule[rule.id] || []))
     .join('');
@@ -166,7 +196,9 @@ function renderRuleCard(rule, hits) {
       .map(
         (h) => `
         <div class="rule-hit" data-search="${escapeHtml(normaliseReferenceFolderSearch(h))}">
-          <p><strong>Keyword:</strong> ${escapeHtml(h.keyword)}${h.actualMatch && h.actualMatch !== h.keyword ? ` → matched "${escapeHtml(h.actualMatch)}"` : ''}${h.action ? ` · <em>${escapeHtml(h.action)}</em>` : (h.outcome ? ` · <em>${escapeHtml(h.outcome)}</em>` : '')}${h.pathwayEffect && h.pathwayEffect !== 'none' ? ` · pathway: ${escapeHtml(h.pathwayEffect)}` : ''}</p>
+          <p><strong>Keyword:</strong> ${escapeHtml(h.keyword)}${h.actualMatch && h.actualMatch !== h.keyword ? ` → matched "${escapeHtml(h.actualMatch)}"` : ''}${h.actionLabel ? ` · <em>${escapeHtml(h.actionLabel)}</em>` : h.action ? ` · <em>${escapeHtml(h.action)}</em>` : (h.outcome ? ` · <em>${escapeHtml(h.outcome)}</em>` : '')}${!h.actionLabel && h.pathwayEffect && h.pathwayEffect !== 'none' ? ` · pathway: ${escapeHtml(h.pathwayEffect)}` : ''}</p>
+          ${h.actionLabel && h.rationale ? `<p class="finding-card__guidance">${escapeHtml(h.rationale)}</p>` : ''}
+          ${h.overridePermitted && h.overrideRequires ? `<p class="finding-card__guidance"><strong>Override permitted:</strong> ${escapeHtml(h.overrideRequires)}</p>` : ''}
           ${h.counselText ? `<p>${escapeHtml(h.counselText)}</p>` : ''}
           ${h.snippet ? `<div class="finding-card__excerpt">${escapeHtml(h.snippet)}</div>` : ''}
         </div>`
@@ -183,10 +215,43 @@ function renderRuleCard(rule, hits) {
         ${hits.length ? `<span class="hit-count">${hits.length} hit${hits.length === 1 ? '' : 's'}</span>` : ''}
       </div>
       <div class="finding-card__body">
+        ${rule.rationale && !rule.action_label ? `<p class="finding-card__guidance">${escapeHtml(rule.rationale)}</p>` : ''}
+        ${rule.action_label ? `<p class="finding-card__guidance"><strong>${escapeHtml(rule.action_label)}</strong> · ${escapeHtml(rule.protocol_ref || '')}${rule.smpc_ref ? ` · ${escapeHtml(rule.smpc_ref)}` : ''}</p>` : ''}
         ${hitsHtml}
       </div>
     </article>
   `;
+}
+
+const PRODUCT_VERDICT_LABELS = {
+  'weight-loss': [
+    ['mounjaro', 'Mounjaro'],
+    ['wegovy_inj', 'Wegovy injection'],
+    ['wegovy_tab', 'Wegovy tablets'],
+    ['foundayo', 'Foundayo'],
+  ],
+  'hair-loss': [
+    ['finasteride', 'Finasteride 1 mg'],
+    ['minoxidil_solution', 'Regaine Solution'],
+    ['minoxidil_foam', 'Regaine Foam (18–49)'],
+  ],
+};
+
+/** @param {Record<string, string>} verdicts @param {string} conditionId */
+function renderProductVerdicts(verdicts, conditionId) {
+  const chips = PRODUCT_VERDICT_LABELS[conditionId].map(([key, label]) => {
+    const verdict = verdicts[key] || 'pass';
+    const tone = verdict === 'reject' ? 'reject' : verdict === 'pass' ? 'pass' : 'review';
+    const text = verdict === 'reject'
+      ? `${label} ❌ REJECT`
+      : verdict === 'cap_9mg'
+        ? `${label} ⚠ MAX 9 MG`
+        : verdict === 'review'
+          ? `${label} ⚠ REVIEW`
+          : `${label} ✅ PASS`;
+    return `<span class="product-chip product-chip--${tone}">${escapeHtml(text)}</span>`;
+  }).join('');
+  return `<div class="product-verdicts" aria-label="Product verdicts">${chips}</div>`;
 }
 
 function worstOutcome(hits) {

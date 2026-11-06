@@ -450,3 +450,33 @@ h1 {
     max-height: 40vh;
   }
 }
+
+/* ── Hair loss (EDM-HL-01) product verdicts + guidance ── */
+.hl-scenarios { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; }
+.hl-scenarios button { font-size: 12px; padding: 4px 10px; }
+.hl-verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 6px; }
+.hl-verdict { border: 2px solid #16a34a; background: #f0fdf4; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.hl-verdict strong { font-size: 15px; color: #15803d; }
+.hl-verdict__product { font-weight: 600; color: #0f172a; }
+.hl-verdict__ages { font-size: 12px; color: #64748b; }
+.hl-verdict--reject { border-color: var(--reject); background: #fef2f2; }
+.hl-verdict--reject strong { color: var(--reject); }
+.hl-verdict--review { border-color: var(--flag); background: #fffbeb; }
+.hl-verdict--review strong { color: var(--flag); }
+.hl-finding { border-left: 4px solid var(--flag); }
+.hl-finding--reject { border-left-color: var(--reject); }
+.hl-finding--counsel { border-left-color: var(--accent); }
+.hl-finding__action { font-size: 12px; font-weight: 600; color: #334155; }
+.hl-finding__why { font-size: 13px; color: #334155; margin: 6px 0 0; }
+.hl-finding__ref { font-size: 11px; color: #64748b; margin: 4px 0 0; }
+.hl-rule-action { display: inline-block; font-weight: 700; font-size: 13px; padding: 6px 10px; border-radius: 6px; margin: 6px 0; background: #fffbeb; color: var(--flag); }
+.hl-rule-action--reject { background: #fef2f2; color: var(--reject); }
+.hl-rule-action--counsel { background: var(--accent-soft); color: var(--accent); }
+.hl-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+.hl-guide { border-radius: 8px; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.hl-guide h4 { margin: 0 0 4px; font-size: 13px; }
+.hl-guide ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.hl-guide--reject h4 { color: var(--reject); }
+.hl-guide--accept h4 { color: #15803d; }
+.hl-guide--ask h4 { color: var(--accent); }
+.hl-counsel { background: var(--accent-soft); color: #134e4a; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
