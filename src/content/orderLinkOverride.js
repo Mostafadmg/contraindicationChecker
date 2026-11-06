@@ -3,40 +3,14 @@
  * Rx's baked-in auth URL (rewriting caused blank CIS2 login pages).
  */
 (function () {
-  const LEGACY_PORTAL_URL =
+  const STAFF_ACCESS_URL =
     'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient';
-  const TRIGGER = '.scr-cta';
+  const TRIGGER = '.scr-cta, #scr2Open, a.scr2-btn';
   const HANDLER_POLL_MS = 25;
   const HANDLER_POLL_MAX = 80;
 
-  function resolveOpenUrl(link) {
-    const href =
-      link instanceof HTMLAnchorElement
-        ? (link.getAttribute('href') || '').trim()
-        : '';
-    if (
-      href
-      && href !== '#'
-      && !href.startsWith('javascript:')
-      && (
-        href.includes('spineservices.nhs.uk')
-        || href.includes('national-care-records-service.nhs.uk')
-        || href.includes('nhsidentity.spineservices.nhs.uk')
-      )
-    ) {
-      // Prefer legacy host for the initial open so CIS2 shows authenticator choices.
-      try {
-        const u = new URL(href);
-        if (u.hostname === 'national-care-records-service.nhs.uk') {
-          u.hostname = 'portal.spineservices.nhs.uk';
-          return u.toString();
-        }
-      } catch {
-        /* fall through */
-      }
-      return href;
-    }
-    return LEGACY_PORTAL_URL;
+  function resolveOpenUrl() {
+    return STAFF_ACCESS_URL;
   }
 
   function openPortalNow(url) {

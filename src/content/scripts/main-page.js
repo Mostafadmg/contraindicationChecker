@@ -21,29 +21,16 @@
   });
 
   function onScrClick(e) {
-    if (!isOrderPage()) return;
-
-    const link = e.target.closest('.scr-cta');
+    const link = e.target.closest('.scr-cta, #scr2Open, a.scr2-btn');
     if (!link || e.button !== 0) return;
+    if (window.__edmScrOpening) return;
 
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
 
     const userData = scrapePatientFromOrder();
-    if (!userData) {
-      alert(
-        'Could not read patient name and date of birth from this order page.\n\n'
-          + 'Make sure the patient panel is visible, then try again.'
-      );
-      return;
-    }
-
-    const href =
-      link instanceof HTMLAnchorElement
-        ? link.getAttribute('href') || ''
-        : '';
-    handleLoadSCRRequest(userData, href);
+    handleLoadSCRRequest(userData || {});
   }
 
   function scrapePatientFromOrder() {
@@ -215,11 +202,12 @@
     return userData;
   }
 
-  function handleLoadSCRRequest(userData, preferredHref) {
+  function handleLoadSCRRequest(userData) {
     console.log('EDM SCR — opening NHS portal for', userData.firstName, userData.lastName);
 
-    // Prefer Rx's original NHS/OIDC link; fall back to CIS2-safe legacy portal URL.
-    const openUrl = preferredHref || SCR_CONFIG.NHS_URL;
+    // Always the published staff link. The button href is often the bare
+    // AAL2 tree, which skips the authenticator.
+    const openUrl = SCR_CONFIG.NHS_URL;
 
     chrome.runtime.sendMessage(
       { action: 'openNHSPage', userData, url: openUrl },

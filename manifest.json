@@ -4,7 +4,7 @@
 
   "name": "EveryDayMeds SCR Pre-Screen",
 
-  "version": "2.3.7",
+    "version": "2.4.0",
 
   "description": "Automates NHS SCR navigation and presents a clinical pre-screen summary for prescribers.",
 
@@ -13,6 +13,8 @@
   "host_permissions": [
 
     "https://rx.everydaymeds.co.uk/*",
+
+    "https://digital.nhs.uk/*",
 
     "https://portal.spineservices.nhs.uk/*",
 
@@ -33,6 +35,16 @@
   },
 
   "content_scripts": [
+
+    {
+
+      "matches": ["<all_urls>"],
+
+      "js": ["src/content/scripts/scr-open-guard.js"],
+
+      "run_at": "document_start"
+
+    },
 
     {
 

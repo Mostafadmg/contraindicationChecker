@@ -3,6 +3,7 @@
  */
 
 import {
+  NHS_GUIDE_URL,
   NHS_OPEN_URL,
   isScrWorkflowUrl,
   resolveNhsOpenUrl,
@@ -203,7 +204,6 @@ function handleOpenPortalTab(request, sender, sendResponse) {
 }
 
 function handleOpenNHSPage(request, sender, sendResponse) {
-  const nhsUrl = resolveNhsOpenUrl(request.url || NHS_URL);
   const originalTabId = sender.tab?.id;
   const returnUrl = sender.tab?.url || '';
   const windowId = sender.tab?.windowId;
@@ -227,7 +227,7 @@ function handleOpenNHSPage(request, sender, sendResponse) {
     });
   }
 
-  chrome.tabs.create({ url: nhsUrl, active: true }, (tab) => {
+  chrome.tabs.create({ url: NHS_OPEN_URL, active: true }, (tab) => {
     if (chrome.runtime.lastError) {
       sendResponse({ success: false, error: chrome.runtime.lastError.message });
       return;
@@ -260,10 +260,81 @@ function handleOpenNHSPage(request, sender, sendResponse) {
       });
     }
 
-    console.info('[edm-scr] Opened NHS tab:', nhsUrl, 'tabId=', tab.id);
+    console.info('[edm-scr] Opened NHS find patient:', NHS_OPEN_URL, 'tabId=', tab.id);
     sendResponse({ success: true, tabId: tab.id });
   });
 }
+
+/** Click "Access the National Care Records Service" / For health and care staff. */
+async function clickStaffAccessCard(tabId) {
+  for (let attempt = 1; attempt <= 15; attempt++) {
+    const tab = await tabGet(tabId);
+    if (!tab) return;
+    const onGuide = String(tab.url || '').startsWith(NHS_GUIDE_URL);
+    if (!onGuide || tab.status !== 'complete') {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      continue;
+    }
+    try {
+      const [injected] = await chrome.scripting.executeScript({
+        target: { tabId },
+        world: 'MAIN',
+        func: () => {
+          const link = document.querySelector('a[aria-label="Access the National Care Records Service"]')
+            || document.querySelector('a.nhsd-a-box-link[href="https://national-care-records-service.nhs.uk"]');
+          if (!link) return false;
+          link.target = '_self';
+          link.click();
+          return true;
+        },
+      });
+      if (injected?.result) {
+        console.info('[edm-scr] Clicked NCRS staff access card');
+        return;
+      }
+    } catch (err) {
+      console.warn('[edm-scr] Staff card click failed', err);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  console.warn('[edm-scr] Staff access card was not on the NCRS guide page');
+}
+
+function isBareAal2Url(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'am.nhsidentity.spineservices.nhs.uk') return false;
+    if (!parsed.pathname.startsWith('/openam/XUI')) return false;
+    if (parsed.searchParams.get('authIndexValue') !== 'AAL2AuthDecisionTree') return false;
+    const goto = parsed.searchParams.get('goto') || '';
+    return !/authorize/i.test(goto);
+  } catch {
+    return false;
+  }
+}
+
+const bareRedirectCount = new Map();
+
+function stealBareAal2Tab(tabId) {
+  const now = Date.now();
+  const prev = bareRedirectCount.get(tabId) || { count: 0, at: 0 };
+  if (now - prev.at > 20000) prev.count = 0;
+  if (prev.count >= 2) return;
+  prev.count += 1;
+  prev.at = now;
+  bareRedirectCount.set(tabId, prev);
+  nhsTabId = tabId;
+  chrome.tabs.update(tabId, { url: NHS_OPEN_URL }, () => {
+    void chrome.runtime.lastError;
+  });
+}
+
+chrome.webNavigation.onBeforeNavigate.addListener((details) => {
+  if (details.frameId !== 0) return;
+  if (!isBareAal2Url(details.url)) return;
+  console.info('[edm-scr] Replacing bare CIS2 tree with the staff access card');
+  stealBareAal2Tab(details.tabId);
+});
 
 async function trackOpenedTab(tabId) {
   if (!tabId) return;

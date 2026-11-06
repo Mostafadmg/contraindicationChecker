@@ -30,8 +30,7 @@ export const PORTAL = {
   landingUrl:
     'https://national-care-records-service.nhs.uk/nationalcarerecordsservice/app/landing',
   /**
-   * Tab opened from Rx — use legacy portal host so CIS2 shows login options.
-   * After auth, NHS redirects to national-care-records-service.nhs.uk.
+   * Tab opened from Rx — the published staff link. NHS then starts CIS2.
    */
   entryUrl:
     'https://portal.spineservices.nhs.uk/nationalcarerecordsservice/app/find_patient',
